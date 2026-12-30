@@ -1,0 +1,13 @@
+// SPDX-License-Identifier: Zlib
+syntax = "proto3";
+
+package fx.inline.v1;
+
+import "nanopb.proto";
+
+// Bounds given inline with (nanopb) options instead of an options file.
+message Inline {
+  string name = 1 [(nanopb).max_length = 16];
+  repeated int32 values = 2 [(nanopb).max_count = 3];
+  bytes id = 3 [(nanopb).max_size = 6, (nanopb).fixed_length = true];
+}

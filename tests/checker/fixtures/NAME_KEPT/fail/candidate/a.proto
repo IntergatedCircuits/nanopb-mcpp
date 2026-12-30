@@ -1,0 +1,13 @@
+// SPDX-License-Identifier: Zlib
+syntax = "proto3";
+
+package fx;
+
+message A {
+  int32 velocity = 1;
+}
+
+enum Mode {
+  MODE_UNSPECIFIED = 0;
+  MODE_QUICK = 1;
+}

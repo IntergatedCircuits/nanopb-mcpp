@@ -1,0 +1,37 @@
+// SPDX-License-Identifier: Zlib
+syntax = "proto3";
+
+package fx.text.v1;
+
+message Text {
+  string name = 1;
+  bytes data = 2;
+  optional string label = 3;
+  optional bytes blob = 4;
+  repeated string tags = 5;
+  repeated bytes chunks = 6;
+  bytes key = 7;
+  repeated bytes keys = 8;
+  oneof choice {
+    string choice_text = 9;
+    bytes choice_data = 10;
+    bytes choice_key = 11;
+    bytes choice_odd = 14;
+  }
+  string empty_bound = 12;
+  bytes odd = 13;
+}
+
+message Chunked {
+  repeated bytes parts = 1;
+  repeated bytes fixed_parts = 2;
+}
+
+message Envelope {
+  Chunked single = 1;
+  repeated Chunked many = 2;
+  oneof body {
+    Chunked chosen = 3;
+    uint32 code = 4;
+  }
+}

@@ -1,0 +1,33 @@
+name: Set up Python environment
+description: Install Python, the package and its extras, with the pip cache
+inputs:
+  python-version:
+    description: Python version
+    default: "3.13"
+  extras:
+    description: Extras to install, as in pip install -e ".[extras]"
+    default: test
+  extra-packages:
+    description: Further pip requirements, installed after the package (version pins)
+    default: ""
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+      with:
+        python-version: ${{ inputs.python-version }}
+        cache: pip
+        cache-dependency-path: pyproject.toml
+    - name: Install
+      shell: bash
+      env:
+        EXTRAS: ${{ inputs.extras }}
+        EXTRA_PACKAGES: ${{ inputs.extra-packages }}
+      run: |
+        python -m pip install --upgrade pip
+        python -m pip install -e ".[${EXTRAS}]"
+        if [ -n "${EXTRA_PACKAGES}" ]; then
+          # shellcheck disable=SC2086 # several requirements, split on purpose
+          python -m pip install ${EXTRA_PACKAGES}
+        fi
+        python -m pip list

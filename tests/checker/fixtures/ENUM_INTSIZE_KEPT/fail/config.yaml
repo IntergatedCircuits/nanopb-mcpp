@@ -1,0 +1,3 @@
+target:
+  short_enums: false
+  enum_size: int

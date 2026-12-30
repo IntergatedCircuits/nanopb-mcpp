@@ -1,0 +1,53 @@
+// SPDX-License-Identifier: Zlib
+syntax = "proto3";
+
+package diag;
+
+message Conflict {
+  message Source {
+    int32 x = 1;
+  }
+  int32 field_number = 1;
+  oneof source {
+    int32 which = 2;
+    int32 none = 3;
+  }
+}
+
+message class {
+  int32 x = 1;
+}
+
+message class_ {
+  int32 y = 1;
+}
+
+message Same {
+  message Same {
+    int32 z = 1;
+  }
+}
+
+message Payload {
+  oneof payload {
+    int32 a = 1;
+  }
+}
+
+message Echo {
+  int32 Echo = 1;
+}
+
+message field_number {
+  int32 x = 1;
+}
+
+message Pick {
+  oneof case {
+    int32 k = 1;
+  }
+  oneof pick_one {
+    int32 PickOne = 2;
+    int32 u_ = 3;
+  }
+}

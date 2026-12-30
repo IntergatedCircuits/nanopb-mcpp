@@ -1,0 +1,28 @@
+// SPDX-License-Identifier: Zlib
+syntax = "proto3";
+
+package diag;
+
+// B and X use types nested in each other, so the nested types are defined flat.
+message B {
+  message class {
+    message W {
+      int32 v = 1;
+    }
+    int32 v = 1;
+  }
+  X.Y y = 1;
+}
+
+message X {
+  message Y {
+    int32 w = 1;
+  }
+  B.class k = 1;
+}
+
+message B_class_ {
+  message W {
+    int32 z = 1;
+  }
+}

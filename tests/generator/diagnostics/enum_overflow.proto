@@ -1,0 +1,9 @@
+// SPDX-License-Identifier: Zlib
+syntax = "proto3";
+
+package diag;
+
+enum Small {
+  SMALL_ZERO = 0;
+  SMALL_BIG = 300;
+}

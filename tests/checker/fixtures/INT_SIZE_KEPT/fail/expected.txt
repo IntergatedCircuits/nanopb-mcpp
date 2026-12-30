@@ -1,0 +1,2 @@
+INT_SIZE_KEPT: a.proto:7: field fx.A.level narrows from 32 to 16 bits (int_size); peers of the new schema reject values beyond 16 bits that old peers send. Keep int_size at IS_32 or larger.
+1 findings: 1 error

@@ -1,0 +1,22 @@
+// SPDX-License-Identifier: Zlib
+syntax = "proto3";
+
+package sample.v1;
+
+// State of a device, as reported to a peer.
+message Status {
+  // Operating mode of the device.
+  enum Mode {
+    MODE_UNSPECIFIED = 0;
+    MODE_IDLE = 1;
+    MODE_RUNNING = 2;
+  }
+  Mode mode = 1;
+  string name = 2;
+  repeated sint32 temperatures = 3;
+  optional uint32 uptime_s = 4;
+  oneof detail {
+    string message = 5;
+    uint32 error_code = 6;
+  }
+}

@@ -1,0 +1,17 @@
+// SPDX-License-Identifier: Zlib
+syntax = "proto3";
+
+package ext.b.v1;
+
+import "ext/a/v1/a.proto";
+
+// The sizes of ext.a.v1 types are not known when this file is generated.
+message User {
+  ext.a.v1.Small small = 1;
+  repeated ext.a.v1.Small smalls = 2;
+  oneof pick {
+    ext.a.v1.Small one = 3;
+    ext.a.v1.Other two = 4;
+    uint32 three = 5;
+  }
+}

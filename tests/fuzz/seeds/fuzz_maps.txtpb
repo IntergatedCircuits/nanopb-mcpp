@@ -1,0 +1,36 @@
+# SPDX-License-Identifier: Zlib
+counters {
+  key: "bisv-yr"
+  value: -40
+}
+counters {
+  key: "r23kt6m"
+  value: 1760184245
+}
+names {
+  key: -170
+  value: "o8qf4wu274vktwk"
+}
+names {
+  key: -12
+  value: "sa"
+}
+items {
+  key: 111
+  value {
+    id: 3949028282
+    name: "j"
+  }
+}
+levels {
+  key: "b"
+  value: LEVEL_HIGH
+}
+levels {
+  key: "j"
+  value: LEVEL_HIGH
+}
+flags {
+  key: true
+  value: "\001]\337"
+}

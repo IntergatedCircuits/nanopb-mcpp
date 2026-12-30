@@ -1,0 +1,3 @@
+# SPDX-License-Identifier: Zlib
+fx.enums.v1.Holder.colors  max_count:4
+fx.enums.v1.Holder.modes   max_count:2

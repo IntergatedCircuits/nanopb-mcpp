@@ -1,0 +1,92 @@
+Checks:
+  - bugprone-*
+  - -bugprone-easily-swappable-parameters
+  - cert-*
+  - -cert-err58-cpp
+  - google-*
+  - -google-explicit-constructor # duplicate of misc-explicit-constructor
+  - -google-runtime-int
+  - modernize-*
+  - -modernize-avoid-c-arrays
+  - -modernize-use-trailing-return-type
+  - performance-*
+  - portability-*
+  - readability*
+  - -readability-magic-numbers
+  - cppcoreguidelines*
+  - -cppcoreguidelines-avoid-c-arrays
+  - -cppcoreguidelines-avoid-magic-numbers
+  - -cppcoreguidelines-macro-usage
+  - -cppcoreguidelines-pro-bounds-array-to-pointer-decay
+  - -cppcoreguidelines-pro-bounds-avoid-unchecked-container-access
+  - -cppcoreguidelines-pro-bounds-constant-array-index
+  - -cppcoreguidelines-pro-bounds-pointer-arithmetic
+  - -cppcoreguidelines-pro-type-reinterpret-cast
+  - clang-analyzer-*
+  - -clang-diagnostic-vla-cxx-extension
+  - misc-*
+  - -misc-non-private-member-variables-in-classes
+WarningsAsErrors: '*'
+HeaderFilterRegex: 'include/nanopb_mcpp/.*'
+FormatStyle: file
+CheckOptions:
+  readability-braces-around-statements.ShortStatementLines: '0'
+  readability-simplify-boolean-expr.IgnoreMacros: true
+  readability-implicit-bool-conversion.AllowIntegerConditions: true
+  readability-implicit-bool-conversion.AllowPointerConditions: true
+  readability-identifier-length.MinimumVariableNameLength: '2'
+  readability-identifier-length.MinimumParameterNameLength: '1'
+  # types: snake_case, like the standard library
+  readability-identifier-naming.NamespaceCase: lower_case
+  readability-identifier-naming.ClassCase: lower_case
+  readability-identifier-naming.StructCase: lower_case
+  # keyword clash, e.g. union_; names that generated code uses
+  readability-identifier-naming.StructIgnoredRegexp: '^[a-z]+_$|^(FieldDesc|FieldInfo|GeneratedCodeVersion)$'
+  readability-identifier-naming.UnionCase: lower_case
+  readability-identifier-naming.EnumCase: lower_case
+  readability-identifier-naming.TypeAliasCase: lower_case
+  readability-identifier-naming.TypedefCase: lower_case
+  readability-identifier-naming.ConceptCase: lower_case
+  # template parameters: typename T / MinRatio, size_t BIT_SIZE
+  readability-identifier-naming.TypeTemplateParameterCase: CamelCase
+  readability-identifier-naming.TypeTemplateParameterIgnoredRegexp: '^T[a-z]+[0-9]*$'
+  readability-identifier-naming.TemplateTemplateParameterCase: CamelCase
+  readability-identifier-naming.ValueTemplateParameterCase: UPPER_CASE
+  # functions
+  readability-identifier-naming.FunctionCase: lower_case
+  readability-identifier-naming.MethodCase: lower_case
+  # variables
+  readability-identifier-naming.VariableCase: lower_case
+  readability-identifier-naming.ParameterCase: lower_case
+  readability-identifier-naming.LocalConstantCase: lower_case
+  readability-identifier-naming.StaticConstantCase: lower_case
+  # variable templates and traits, like std::is_same_v and std::tuple_size::value
+  readability-identifier-naming.GlobalConstantCase: lower_case
+  readability-identifier-naming.ClassConstantCase: lower_case
+  # data members: public without, non-public with trailing underscore
+  readability-identifier-naming.MemberCase: lower_case
+  readability-identifier-naming.PublicMemberCase: lower_case
+  readability-identifier-naming.PublicMemberIgnoredRegexp: '^[a-z]+_$' # keyword clash, e.g. union_
+  readability-identifier-naming.PrivateMemberCase: lower_case
+  readability-identifier-naming.PrivateMemberSuffix: _
+  readability-identifier-naming.ProtectedMemberCase: lower_case
+  readability-identifier-naming.ProtectedMemberSuffix: _
+  readability-identifier-naming.ClassMemberCase: lower_case
+  readability-identifier-naming.ClassMemberSuffix: _
+  # enumerators and macros
+  readability-identifier-naming.EnumConstantCase: UPPER_CASE
+  readability-identifier-naming.EnumConstantIgnoredRegexp: '^[A-Z]+_$' # macro clash, e.g. DEBUG_
+  readability-identifier-naming.MacroDefinitionCase: UPPER_CASE
+  cppcoreguidelines-special-member-functions.AllowImplicitlyDeletedCopyOrMove: true
+  cppcoreguidelines-special-member-functions.AllowMissingMoveFunctionsWhenCopyIsDeleted: true
+  cppcoreguidelines-avoid-do-while.IgnoreMacros: true
+  cppcoreguidelines-avoid-non-const-global-variables.IgnoreMacros: true
+  cppcoreguidelines-avoid-non-const-global-variables.AllowInternalLinkage: true
+  modernize-use-designated-initializers.IgnoreMacros: true
+  modernize-use-using.IgnoreMacros: true
+  readability-function-cognitive-complexity.IgnoreMacros: true
+  readability-function-size.IgnoreMacros: true
+  readability-function-size.StatementThreshold: 2000
+  # uint8_t operands are promoted to int, only flag the remaining signed operands
+  bugprone-signed-bitwise.IgnorePositiveIntegerLiterals: true
+  misc-override-with-different-visibility.DisallowedVisibilityChange: widening

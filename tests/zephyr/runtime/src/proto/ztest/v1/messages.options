@@ -1,0 +1,15 @@
+# SPDX-License-Identifier: Zlib
+ztest.v1.Inner.tag                max_length:7
+ztest.v1.All.text                 max_length:15
+ztest.v1.All.data                 max_size:8
+ztest.v1.All.numbers              max_count:4
+ztest.v1.All.names                max_count:3
+ztest.v1.All.names                max_length:7
+ztest.v1.All.inners               max_count:2
+ztest.v1.All.colors               max_count:4
+ztest.v1.All.note                 max_length:15
+ztest.v1.All.counters             max_count:3
+ztest.v1.All.CountersEntry.key    max_length:7
+ztest.v1.Loose.text               max_length:63
+ztest.v1.Loose.data               max_size:32
+ztest.v1.Loose.numbers            max_count:16

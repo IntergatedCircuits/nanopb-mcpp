@@ -1,0 +1,157 @@
+# Generator tests: pytest with the golden
+# comparison, on Linux, macOS and Windows, with every supported nanopb version
+# and the supported protobuf Python versions; then the distribution.
+name: generator
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_call:
+    inputs:
+      nanopb-ref:
+        description: Also test against this nanopb git ref (nightly passes master)
+        type: string
+        default: ""
+      newest-protobuf:
+        description: Upgrade to the newest protobuf release (nightly)
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: generator-${{ github.ref }}-${{ inputs.nanopb-ref }}
+  cancel-in-progress: true
+
+jobs:
+  pytest:
+    name: ${{ matrix.os }} py${{ matrix.python }} ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, macos-14, windows-2022]
+        python: ["3.11", "3.14"]
+        name: [nanopb 0.4.9 protobuf 7]
+        packages: ["nanopb~=0.4.9.0 protobuf~=7.0"]
+        include:
+          - os: ubuntu-24.04
+            python: "3.11"
+            name: nanopb 0.4.8 protobuf 4
+            packages: "nanopb==0.4.8 protobuf~=4.21 setuptools<80"
+          - os: ubuntu-24.04
+            python: "3.12"
+            name: nanopb 0.4.9 protobuf 5
+            packages: "nanopb~=0.4.9.0 protobuf~=5.26"
+          - os: ubuntu-24.04
+            python: "3.13"
+            name: nanopb 0.4.9 protobuf 6
+            packages: "nanopb~=0.4.9.0 protobuf~=6.30"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup-python-env
+        with:
+          python-version: ${{ matrix.python }}
+          extras: test
+          extra-packages: ${{ matrix.packages }}
+      - name: pytest
+        run: pytest -n auto --junitxml=build/pytest.xml
+      - name: Show the golden diff
+        if: failure()
+        shell: bash
+        run: |
+          python tests/generator/update_golden.py
+          git --no-pager diff --stat -- tests/golden
+          git --no-pager diff -- tests/golden | head -n 2000
+
+  nanopb-checkout:
+    # nanopb from a git checkout via NANOPB_DIR: the latest tag; with
+    # nanopb-ref (nightly) also that ref and the master of the fork Zephyr
+    # uses as its module, so that upstream changes never block a pull request.
+    name: nanopb ${{ matrix.repo }} ${{ matrix.ref }} (checkout)
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        include: >-
+          ${{ fromJSON(inputs.nanopb-ref
+          && format('[{{"repo":"nanopb/nanopb","ref":"0.4.9.1"}},{{"repo":"nanopb/nanopb","ref":"{0}"}},{{"repo":"zephyrproject-rtos/nanopb","ref":"master"}}]', inputs.nanopb-ref)
+          || '[{"repo":"nanopb/nanopb","ref":"0.4.9.1"}]') }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: ${{ matrix.repo }}
+          ref: ${{ matrix.ref }}
+          path: build/nanopb
+          persist-credentials: false
+      - uses: ./.github/actions/setup-python-env
+        with:
+          extras: test
+      - name: pytest
+        env:
+          NANOPB_DIR: ${{ github.workspace }}/build/nanopb
+        run: pytest -n auto
+
+  nightly-variant:
+    if: inputs.nanopb-ref != '' || inputs.newest-protobuf
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: inputs.nanopb-ref != ''
+        with:
+          repository: nanopb/nanopb
+          ref: ${{ inputs.nanopb-ref }}
+          path: build/nanopb
+          persist-credentials: false
+      - uses: ./.github/actions/setup-python-env
+        with:
+          python-version: "3.14"
+          extras: test
+          extra-packages: ${{ inputs.newest-protobuf && '--upgrade --pre protobuf grpcio-tools' || '' }}
+      - name: pytest
+        env:
+          NANOPB_DIR: ${{ inputs.nanopb-ref != '' && format('{0}/build/nanopb', github.workspace) || '' }}
+        run: pytest -n auto
+
+  distribution:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+      - name: Build sdist and wheel
+        run: |
+          python -m pip install build twine
+          python -m build
+          twine check --strict dist/*
+      - name: Install the wheel and use it
+        run: |
+          python -m venv build/venv
+          build/venv/bin/pip install "$(ls dist/*.whl)[protoc]"
+          build/venv/bin/protoc-gen-nanopb_mcpp --version
+          build/venv/bin/nanopb-mcpp-check --help
+          cmake_dir="$(build/venv/bin/python -m nanopb_mcpp --cmake-dir)"
+          test -f "$cmake_dir/nanopb_mcpp-config.cmake"
+          sudo apt-get update && sudo apt-get install -y ninja-build
+          cmake -S examples/cmake -B build/example -G Ninja -Dnanopb_mcpp_DIR="$cmake_dir" \
+              -DNANOPB_MCPP_PYTHON="$PWD/build/venv/bin/python"
+          cmake --build build/example
+          build/example/sensor_example
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: dist
+          path: dist/
+          retention-days: 7

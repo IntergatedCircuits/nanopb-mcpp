@@ -1,0 +1,9 @@
+// SPDX-License-Identifier: Zlib
+syntax = "proto3";
+
+package fx;
+
+enum Color {
+  COLOR_NONE = 0;
+  COLOR_RED = 1;
+}

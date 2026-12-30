@@ -1,0 +1,3 @@
+# SPDX-License-Identifier: Zlib
+fx.A.name max_length:16
+fx.A.values max_count:4

@@ -1,0 +1,4 @@
+# SPDX-License-Identifier: Zlib
+sample.v1.Status.name          max_length:15
+sample.v1.Status.temperatures  max_count:4
+sample.v1.Status.message       max_length:31

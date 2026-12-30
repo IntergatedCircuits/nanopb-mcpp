@@ -1,0 +1,2 @@
+ENUM_INTSIZE_FITS: a.proto:6: enum fx.Code: values 0..300 do not fit enum_intsize:IS_8. Set a larger enum_intsize, or remove it.
+1 findings: 1 error

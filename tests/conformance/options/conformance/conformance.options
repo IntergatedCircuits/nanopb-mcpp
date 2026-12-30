@@ -1,0 +1,5 @@
+# SPDX-License-Identifier: Zlib
+#
+# Bounds of the conformance protocol messages. Payloads up to 65000 octets (pb_size_t is 16 bits); a
+# request that does not fit is answered with "skipped".
+conformance.*   max_size:65000 max_count:64

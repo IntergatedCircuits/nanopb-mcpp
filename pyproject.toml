@@ -1,0 +1,125 @@
+[build-system]
+requires = ["hatchling>=1.24"]
+build-backend = "hatchling.build"
+
+[project]
+name = "nanopb-mcpp"
+dynamic = ["version"]
+description = "C++ classes with the protobuf C++ API over nanopb's static storage"
+readme = "README.md"
+license = "Zlib"
+license-files = ["LICENSE"]
+requires-python = ">=3.11"
+authors = [{ name = "The nanopb-mcpp authors" }]
+keywords = ["protobuf", "nanopb", "embedded", "c++", "protoc", "zephyr"]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Environment :: Console",
+  "Intended Audience :: Developers",
+  "Operating System :: OS Independent",
+  "Programming Language :: C++",
+  "Programming Language :: Python :: 3",
+  "Topic :: Software Development :: Code Generators",
+  "Topic :: Software Development :: Embedded Systems",
+]
+# Tested ranges; see docs/reference/compatibility.rst and the CI matrix.
+dependencies = [
+  "nanopb>=0.4.8,<1.1",
+  "protobuf>=4.21,<8",
+  "PyYAML>=6",
+]
+
+[project.optional-dependencies]
+protoc = ["grpcio-tools>=1.50"]
+test = [
+  "pytest>=8",
+  "pytest-xdist>=3",
+  "jsonschema>=4",
+  "PyYAML>=6",
+  "grpcio-tools>=1.50",
+]
+lint = ["ruff>=0.6", "mypy>=1.10", "types-protobuf", "types-PyYAML"]
+docs = ["sphinx>=7.2", "breathe>=4.35", "furo>=2024.1.29", "myst-parser>=2", "sphinx-copybutton>=0.5"]
+
+[project.scripts]
+protoc-gen-nanopb_mcpp = "nanopb_mcpp.plugin:entry_point"
+nanopb-mcpp-check = "nanopb_mcpp.checker.cli:entry_point"
+
+[project.entry-points."nanopb_mcpp.checker.rules"]
+builtin = "nanopb_mcpp.checker.rules:BUILTIN_RULES"
+
+[project.urls]
+Documentation = "https://intergatedcircuits.github.io/nanopb-mcpp/"
+Source = "https://github.com/IntergatedCircuits/nanopb-mcpp"
+Issues = "https://github.com/IntergatedCircuits/nanopb-mcpp/issues"
+Changelog = "https://github.com/IntergatedCircuits/nanopb-mcpp/blob/main/CHANGELOG.md"
+
+[tool.hatch.version]
+path = "generator/nanopb_mcpp/__init__.py"
+
+[tool.hatch.build.targets.sdist]
+include = [
+  "/generator",
+  "/checker",
+  "/include",
+  "/src",
+  "/cmake",
+  "/proto",
+  "/zephyr",
+  "/CMakeLists.txt",
+  "/LICENSE",
+  "/LICENSES",
+  "/README.md",
+  "/CHANGELOG.md",
+  "/tests",
+]
+exclude = ["**/__pycache__"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["generator/nanopb_mcpp", "checker/nanopb_mcpp"]
+dev-mode-dirs = ["generator", "checker"]
+
+[tool.hatch.build.targets.wheel.force-include]
+"include" = "nanopb_mcpp/_data/include"
+"src" = "nanopb_mcpp/_data/src"
+"cmake" = "nanopb_mcpp/_data/cmake"
+"proto" = "nanopb_mcpp/_data/proto"
+"CMakeLists.txt" = "nanopb_mcpp/_data/CMakeLists.txt"
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+src = ["generator", "checker", "tests"]
+extend-exclude = ["tests/golden/expected", "build", ".venv"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM", "RUF", "N", "PL", "C4", "PIE", "PT"]
+ignore = ["PLR0911", "PLR0912", "PLR0913", "PLR0915", "PLR2004", "PLC0415", "SIM108"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["PLR", "N802", "PT018"]
+# the writer's lines are C++ code templates; splitting them hurts reading
+"generator/nanopb_mcpp/writer.py" = ["E501"]
+"generator/nanopb_mcpp/errors.py" = ["N818"]
+
+[tool.mypy]
+strict = true
+python_version = "3.11"
+mypy_path = ["generator", "checker"]
+explicit_package_bases = true
+namespace_packages = true
+files = ["generator/nanopb_mcpp", "checker/nanopb_mcpp"]
+
+[[tool.mypy.overrides]]
+module = ["nanopb.*", "nanopb_generator", "grpc_tools.*", "yaml", "jsonschema"]
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests/generator", "tests/checker"]
+addopts = "-ra"
+markers = [
+  "slow: compiles C++ or runs protoc many times",
+]
+
+[tool.coverage.run]
+source = ["nanopb_mcpp"]

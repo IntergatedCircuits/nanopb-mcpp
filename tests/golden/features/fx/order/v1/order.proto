@@ -1,0 +1,21 @@
+// SPDX-License-Identifier: Zlib
+syntax = "proto3";
+
+package fx.order.v1;
+
+// Uses a type nested in a message defined later in the file.
+message User {
+  Provider.Part part = 1;
+  Provider.Part.Kind kind = 2;
+}
+
+message Provider {
+  message Part {
+    enum Kind {
+      KIND_UNSPECIFIED = 0;
+      KIND_ONE = 1;
+    }
+    uint32 value = 1;
+  }
+  Part part = 1;
+}

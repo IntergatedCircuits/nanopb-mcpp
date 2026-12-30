@@ -1,0 +1,13 @@
+# SPDX-License-Identifier: Zlib
+behaviour.v1.Record.name              max_length:7
+behaviour.v1.Record.blob              max_size:4
+behaviour.v1.Record.values            max_count:3
+behaviour.v1.Record.points            max_count:2
+behaviour.v1.Record.labels            max_count:2
+behaviour.v1.Record.LabelsEntry.key   max_length:7
+behaviour.v1.Record.serial            max_size:4 fixed_length:true
+behaviour.v1.Record.triple            max_count:3 fixed_count:true
+behaviour.v1.Record.text              max_length:7
+behaviour.v1.Record.small             int_size:IS_8
+behaviour.v1.Record.unpacked          max_count:3
+behaviour.v1.Record.octets            max_count:4 int_size:IS_8

@@ -1,0 +1,51 @@
+# Contributor hooks: pre-commit install; pre-commit run --all-files
+exclude: ^tests/golden/expected/
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v6.0.0
+    hooks:
+      - id: trailing-whitespace
+      - id: end-of-file-fixer
+      - id: check-yaml
+        args: [--allow-multiple-documents]
+      - id: check-toml
+      - id: check-merge-conflict
+      - id: mixed-line-ending
+        args: [--fix=no]
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.17.7
+    hooks:
+      - id: ruff-check
+      - id: ruff-format
+  - repo: https://github.com/pre-commit/mirrors-mypy
+    rev: v2.5.0
+    hooks:
+      - id: mypy
+        pass_filenames: false
+        args: []
+        additional_dependencies: [types-protobuf, types-PyYAML, protobuf, nanopb]
+  - repo: https://github.com/pre-commit/mirrors-clang-format
+    rev: v22.1.8 # the clang-format version of the lint workflow
+    hooks:
+      - id: clang-format
+        types_or: [c++, c]
+        files: ^(include|src|tests/(runtime|interop|behaviour|fuzz|conformance|zephyr)|examples|samples|bench)/
+  - repo: https://github.com/BlankSpruce/gersemi
+    rev: 0.30.0
+    hooks:
+      - id: gersemi
+  - repo: https://github.com/DavidAnson/markdownlint-cli2
+    rev: v0.24.2
+    hooks:
+      - id: markdownlint-cli2
+  - repo: https://github.com/rhysd/actionlint
+    rev: v1.7.12
+    hooks:
+      - id: actionlint
+  - repo: local
+    hooks:
+      - id: spdx-license
+        name: SPDX-License-Identifier line, no copyright holder
+        entry: python3 .github/scripts/check_spdx.py
+        language: system
+        pass_filenames: true

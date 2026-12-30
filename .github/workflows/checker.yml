@@ -1,0 +1,61 @@
+# Rule checker: the fixture tests on three operating
+# systems, the checker on the repository's own schemas, and on pull requests
+# the breaking check through the reusable action, with SARIF upload.
+name: checker
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: checker-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: pytest ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, macos-14, windows-2022]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup-python-env
+      - name: Rule fixtures, outputs, SARIF schema, documentation pages
+        run: python -m pytest tests/checker -q
+
+  self-check:
+    name: lint the repository's schemas
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup-python-env
+      - name: Lint
+        run: |
+          nanopb-mcpp-check lint --no-config --format github -I tests/golden/naming
+          nanopb-mcpp-check lint --no-config --format github -I examples/cmake/proto
+
+  breaking:
+    name: breaking check of the pull request
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      security-events: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/nanopb-mcpp-check
+        with:
+          args: --no-config -I examples/cmake/proto
+          upload-sarif: ${{ github.event.pull_request.head.repo.full_name == github.repository }}

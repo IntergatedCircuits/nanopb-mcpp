@@ -1,0 +1,19 @@
+name: nanopb_mcpp
+build:
+  cmake: zephyr
+  kconfig: zephyr/Kconfig
+  # The runtime links to the nanopb module's core library.
+  depends:
+    - nanopb
+samples:
+  - samples/zephyr
+tests:
+  - tests/zephyr
+package-managers:
+  pip:
+    requirement-files:
+      - zephyr/requirements.txt
+security:
+  external-references:
+    - pkg:github/IntergatedCircuits/nanopb-mcpp@0.1.0
+    - pkg:pypi/nanopb-mcpp@0.1.0

@@ -1,0 +1,64 @@
+// SPDX-License-Identifier: Zlib
+syntax = "proto3";
+
+package fx.enums.v1;
+
+enum Color {
+  COLOR_UNSPECIFIED = 0;
+  COLOR_RED = 1;
+  COLOR_GREEN = 2;
+  COLOR_BLUE = 3;
+}
+
+// Values with gaps: E_IsValid() looks them up in a table.
+enum Sparse {
+  SPARSE_ZERO = 0;
+  SPARSE_FIVE = 5;
+  SPARSE_HUNDRED = 100;
+}
+
+enum Signed {
+  SIGNED_ZERO = 0;
+  SIGNED_MINUS_ONE = -1;
+  SIGNED_ONE = 1;
+}
+
+// The largest value is INT32_MAX: no Big_ARRAYSIZE, as protoc does.
+enum Big {
+  BIG_ZERO = 0;
+  BIG_MAX = 2147483647;
+}
+
+enum Aliased {
+  option allow_alias = true;
+  ALIASED_ZERO = 0;
+  ALIASED_ONE = 1;
+  ALIASED_UNO = 1;
+}
+
+enum Wide {
+  WIDE_ZERO = 0;
+  WIDE_BIG = 70000;
+}
+
+message Holder {
+  enum Mode {
+    MODE_UNSPECIFIED = 0;
+    MODE_ON = 1;
+    MODE_OFF = 2;
+  }
+  Color color = 1;
+  optional Color maybe_color = 2;
+  repeated Color colors = 3;
+  Mode mode = 4;
+  repeated Mode modes = 5;
+  Sparse sparse = 6;
+  Signed sign = 7;
+  Big big = 8;
+  Aliased aliased = 9;
+  Wide wide = 10;
+  oneof pick {
+    Color pick_color = 12;
+    Mode pick_mode = 13;
+  }
+}

@@ -1,0 +1,44 @@
+// SPDX-License-Identifier: Zlib
+syntax = "proto3";
+
+package diag;
+
+import "cname_other.proto";
+
+message B_C {
+  int32 x = 1;
+}
+
+message B {
+  message C {
+    int32 y = 1;
+  }
+  map<int32, int32> counts = 1;
+}
+
+message B_CountsEntry {
+  int32 x = 1;
+}
+
+message B_CountsEntry_msg {
+  int32 x = 1;
+}
+
+// N.E and the top-level N_E share the C name but no C++ scope.
+message N {
+  enum E {
+    E_ZERO = 0;
+  }
+}
+
+message N_E {
+  int32 q = 1;
+  O_P r = 2;
+}
+
+// O.P and diag.O_P of cname_other.proto share the C name, in separate sources.
+message O {
+  message P {
+    int32 p = 1;
+  }
+}

@@ -1,0 +1,9 @@
+// SPDX-License-Identifier: Zlib
+syntax = "proto3";
+
+package fx;
+
+enum Code {
+  CODE_UNSPECIFIED = 0;
+  CODE_LARGE = 300;
+}

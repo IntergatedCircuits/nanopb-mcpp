@@ -1,0 +1,13 @@
+# SPDX-License-Identifier: Zlib
+fx.maps.v1.Item.name                 max_length:11
+fx.maps.v1.Maps.counters             max_count:4
+fx.maps.v1.Maps.CountersEntry.key    max_length:7
+fx.maps.v1.Maps.names                max_count:3
+fx.maps.v1.Maps.NamesEntry.value     max_length:15
+fx.maps.v1.Maps.items                max_count:2
+fx.maps.v1.Maps.levels               max_count:2
+fx.maps.v1.Maps.LevelsEntry.key      max_length:5
+fx.maps.v1.Maps.flags                max_count:2
+fx.maps.v1.Maps.FlagsEntry.value     max_size:3
+fx.maps.v1.Maps.chunks               max_count:2
+fx.maps.v1.Chunks.parts              max_count:2 max_size:3

@@ -1,0 +1,29 @@
+// SPDX-License-Identifier: Zlib
+syntax = "proto3";
+
+package mixed.v1;
+
+// Severity of a telemetry record.
+enum Level {
+  LEVEL_UNSPECIFIED = 0;
+  LEVEL_INFO = 1;
+  LEVEL_WARNING = 2;
+}
+
+// A position in millimetres.
+message Point {
+  sint32 x = 1;
+  sint32 y = 2;
+}
+
+// A record that a C module writes and a C++ module reads, and back.
+message Telemetry {
+  Level level = 1;
+  string source = 2;
+  repeated Point track = 3;
+  bytes raw = 4;
+  oneof value {
+    float reading = 5;
+    string note = 6;
+  }
+}

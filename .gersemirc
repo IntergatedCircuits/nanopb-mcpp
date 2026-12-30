@@ -1,0 +1,4 @@
+line_length: 100
+indent: 2
+list_expansion: favour-inlining
+definitions: [cmake]

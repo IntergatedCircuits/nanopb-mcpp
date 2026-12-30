@@ -1,0 +1,14 @@
+# SPDX-License-Identifier: Zlib
+color: COLOR_GREEN
+maybe_color: COLOR_GREEN
+colors: COLOR_RED
+colors: COLOR_BLUE
+mode: MODE_OFF
+modes: MODE_OFF
+modes: MODE_OFF
+sparse: SPARSE_FIVE
+sign: SIGNED_ONE
+big: BIG_MAX
+aliased: ALIASED_ONE
+wide: WIDE_BIG
+pick_mode: MODE_ON

@@ -1,0 +1,3 @@
+C_NAME_UNIQUE: a.proto:6: fx.B_C and fx.B.C map to the same C name fx_B_C. Rename one of the types.
+C_NAME_UNIQUE: a.proto:11: fx.B.C and fx.B_C map to the same C name fx_B_C. Rename one of the types.
+2 findings: 2 errors

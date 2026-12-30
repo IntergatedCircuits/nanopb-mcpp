@@ -1,0 +1,41 @@
+// SPDX-License-Identifier: Zlib
+syntax = "proto3";
+
+package behaviour.v1;
+
+enum Mode {
+  MODE_UNSPECIFIED = 0;
+  MODE_ON = 1;
+  MODE_OFF = 2;
+}
+
+message Point {
+  sint32 x = 1;
+  sint32 y = 2;
+}
+
+// One field of every kind, with small bounds (behaviour.options).
+message Record {
+  string name = 1;
+  bytes blob = 2;
+  repeated uint32 values = 3;
+  repeated Point points = 4;
+  optional int32 offset = 5;
+  Point origin = 6;
+  map<string, int32> labels = 7;
+  bytes serial = 8;
+  repeated uint32 triple = 9;
+  Mode mode = 10;
+  oneof choice {
+    uint32 number = 11;
+    string text = 12;
+  }
+  int32 small = 13;
+  repeated uint32 unpacked = 14 [packed = false];
+  repeated uint32 octets = 16;
+}
+
+// An enum field alone, for the maximum encoded size.
+message ModeOnly {
+  Mode mode = 1;
+}

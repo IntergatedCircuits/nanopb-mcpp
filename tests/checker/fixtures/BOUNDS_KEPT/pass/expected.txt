@@ -1,0 +1,2 @@
+MAX_SIZE_GROWTH (warning): a.proto:6: the maximum encoded size of fx.A grows from 34 to 42 octets. Check that the buffers of all peers hold 42 octets.
+1 findings: 1 warning

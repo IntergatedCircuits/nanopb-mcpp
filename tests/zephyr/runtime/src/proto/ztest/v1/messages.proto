@@ -1,0 +1,68 @@
+// SPDX-License-Identifier: Zlib
+syntax = "proto3";
+
+package ztest.v1;
+
+import "ztest/common/v1/common.proto";
+
+enum Color {
+  COLOR_UNSPECIFIED = 0;
+  COLOR_RED = 1;
+  COLOR_GREEN = 2;
+}
+
+// Values above 255: 2 bytes with enum_size=nanopb.
+enum Sparse {
+  SPARSE_ZERO = 0;
+  SPARSE_TEN = 10;
+  SPARSE_BIG = 1000;
+}
+
+message Inner {
+  int32 a = 1;
+  string tag = 2;
+}
+
+// Every field kind and cardinality the runtime suite covers.
+message All {
+  int32 i32 = 1;
+  uint32 u32 = 2;
+  sint32 s32 = 3;
+  fixed32 f32 = 4;
+  sfixed32 sf32 = 5;
+  bool flag = 6;
+  float fl = 7;
+  string text = 9;
+  bytes data = 10;
+  Color color = 11;
+  Sparse sparse = 12;
+  Inner inner = 13;
+  ztest.common.v1.Header header = 14;
+  optional uint32 opt = 15;
+  repeated uint32 numbers = 16;
+  repeated string names = 17;
+  repeated Inner inners = 18;
+  repeated Color colors = 19;
+  oneof choice {
+    uint32 code = 20;
+    string note = 21;
+    Inner detail = 22;
+  }
+  map<string, uint32> counters = 23;
+}
+
+// The fields of All with larger bounds, to build messages that exceed them.
+message Loose {
+  string text = 9;
+  bytes data = 10;
+  repeated uint32 numbers = 16;
+}
+
+message ColorHolder {
+  Color color = 1;
+}
+
+// The field of ColorHolder as a plain number, to send any value.
+message AnyColor {
+  uint32 color = 1;
+}

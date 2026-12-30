@@ -1,0 +1,3 @@
+MAX_SIZE_GROWTH (warning): device.proto:7: the maximum encoded size of fx.Device grows from 2 to 3 octets. Check that the buffers of all peers hold 3 octets.
+ENUM_SIZE_KEPT: device.proto:14: enum Kind grows from 1 to 2 bytes (value 256); peers built with the old schema reject messages carrying the new value. Add a new enum type with enum_intsize: IS_32 and a new field number.
+2 findings: 1 error, 1 warning

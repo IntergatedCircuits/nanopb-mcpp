@@ -1,0 +1,100 @@
+name: nanopb-mcpp-check breaking
+description: >-
+  Compare the proto schema of a pull request with its base branch using
+  nanopb-mcpp-check, upload the findings to code scanning as SARIF and
+  annotate the pull request. Fails when an error-level finding remains.
+branding:
+  icon: check-square
+  color: blue
+inputs:
+  against:
+    description: Baseline (git reference, directory or descriptor set); default origin/<base branch>
+    default: ""
+  args:
+    description: Further arguments of nanopb-mcpp-check, such as "-I proto"
+    default: ""
+  version:
+    description: pip requirement to install the checker from; default the action's own checkout
+    default: ""
+  python-version:
+    description: Python version to set up
+    default: "3.12"
+  sarif-file:
+    description: Where to write the SARIF log
+    default: nanopb-mcpp-check.sarif
+  upload-sarif:
+    description: Upload the SARIF log to GitHub code scanning (needs security-events write)
+    default: "true"
+  category:
+    description: Code scanning category of the upload
+    default: nanopb-mcpp-check
+outputs:
+  sarif-file:
+    description: Path of the SARIF log
+    value: ${{ inputs.sarif-file }}
+  status:
+    description: Exit status of the checker (0 clean, 1 error findings, 2 bad input)
+    value: ${{ steps.check.outputs.status }}
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+      with:
+        python-version: ${{ inputs.python-version }}
+    - name: Install nanopb-mcpp-check
+      shell: bash
+      env:
+        VERSION: ${{ inputs.version }}
+        ACTION_ROOT: ${{ github.action_path }}/../../..
+      run: |
+        if [ -n "${VERSION}" ]; then
+          python -m pip install "${VERSION}" grpcio-tools
+        else
+          python -m pip install "${ACTION_ROOT}[protoc]"
+        fi
+    - name: Fetch the baseline
+      id: baseline
+      shell: bash
+      env:
+        AGAINST: ${{ inputs.against }}
+        BASE_REF: ${{ github.base_ref }}
+      run: |
+        against="${AGAINST}"
+        if [ -z "${against}" ]; then
+          if [ -z "${BASE_REF}" ]; then
+            echo "::error::no 'against' input and no pull request base branch"
+            exit 2
+          fi
+          against="origin/${BASE_REF}"
+          git fetch --no-tags --depth=1 origin "+refs/heads/${BASE_REF}:refs/remotes/origin/${BASE_REF}"
+        fi
+        echo "against=${against}" >> "${GITHUB_OUTPUT}"
+    - name: Check
+      id: check
+      shell: bash
+      env:
+        AGAINST: ${{ steps.baseline.outputs.against }}
+        ARGS: ${{ inputs.args }}
+        SARIF: ${{ inputs.sarif-file }}
+      run: |
+        set +e
+        # shellcheck disable=SC2086 # ARGS holds several arguments on purpose
+        nanopb-mcpp-check breaking --against "${AGAINST}" --format github --sarif "${SARIF}" ${ARGS}
+        status=$?
+        echo "status=${status}" >> "${GITHUB_OUTPUT}"
+        exit 0
+    - name: Upload SARIF
+      if: inputs.upload-sarif == 'true' && steps.check.outputs.status != '2'
+      uses: github/codeql-action/upload-sarif@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
+      with:
+        sarif_file: ${{ inputs.sarif-file }}
+        category: ${{ inputs.category }}
+    - name: Result
+      shell: bash
+      env:
+        STATUS: ${{ steps.check.outputs.status }}
+      run: |
+        if [ "${STATUS}" != "0" ]; then
+          echo "nanopb-mcpp-check found breaking changes (status ${STATUS})"
+          exit "${STATUS}"
+        fi

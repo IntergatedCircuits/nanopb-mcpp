@@ -1,0 +1,24 @@
+# West manifest for CI and development: Zephyr and nanopb, plus the
+# few modules that the test platforms need: cmsis_6 (Cortex-M), picolibc
+# (sources of the default C library), hal_nordic and acpica (the build-only
+# nRF and Intel boards). Users add nanopb-mcpp to their own manifest instead; see
+# docs/zephyr/index.rst.
+manifest:
+  version: "0.13"
+  remotes:
+    - name: zephyrproject-rtos
+      url-base: https://github.com/zephyrproject-rtos
+  projects:
+    - name: zephyr
+      remote: zephyrproject-rtos
+      # CI replaces this revision for the LTS and main jobs.
+      revision: v4.5.1
+      import:
+        name-allowlist:
+          - nanopb
+          - cmsis_6
+          - picolibc
+          - hal_nordic
+          - acpica
+  self:
+    path: nanopb_mcpp

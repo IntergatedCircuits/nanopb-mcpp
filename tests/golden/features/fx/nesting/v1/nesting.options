@@ -1,0 +1,3 @@
+# SPDX-License-Identifier: Zlib
+fx.nesting.v1.Outer.Middle.Inner.more  max_count:2
+fx.nesting.v1.Outer.deepest            max_count:3

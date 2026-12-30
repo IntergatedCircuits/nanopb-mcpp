@@ -1,0 +1,237 @@
+# Runtime and generated code on the host: every supported compiler on Linux,
+# macOS and Windows, C++20
+# and C++23, the sanitizers, coverage, the nanopb releases, and the examples.
+name: runtime
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_call:
+    inputs:
+      nanopb-tag:
+        description: Extra nanopb git ref to build against (nightly passes master)
+        type: string
+        default: ""
+
+permissions:
+  contents: read
+
+concurrency:
+  group: runtime-${{ github.ref }}-${{ inputs.nanopb-tag }}
+  cancel-in-progress: true
+
+env:
+  CTEST_OUTPUT_ON_FAILURE: "1"
+
+jobs:
+  build:
+    name: ${{ matrix.name }} C++${{ matrix.std }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        std: ["20", "23"]
+        name: [gcc-12, gcc-14, clang-16, clang-18, apple-clang, msvc-2022]
+        include:
+          - name: gcc-12
+            os: ubuntu-24.04
+            cc: gcc-12
+            cxx: g++-12
+          - name: gcc-14
+            os: ubuntu-24.04
+            cc: gcc-14
+            cxx: g++-14
+          - name: clang-16
+            os: ubuntu-24.04
+            cc: clang-16
+            cxx: clang++-16
+          - name: clang-18
+            os: ubuntu-24.04
+            cc: clang-18
+            cxx: clang++-18
+          - name: apple-clang
+            os: macos-14
+            cc: clang
+            cxx: clang++
+          - name: msvc-2022
+            os: windows-2022
+            cc: cl
+            cxx: cl
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup-python-env
+        with:
+          extras: protoc
+      - uses: ./.github/actions/setup-cpp
+        with:
+          key: runtime-${{ matrix.name }}-${{ matrix.std }}
+      - name: Install the compiler
+        if: runner.os == 'Linux'
+        env:
+          CXX_PACKAGE: ${{ startsWith(matrix.cxx, 'g++') && matrix.cxx || matrix.cc }}
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y "$CXX_PACKAGE"
+      - name: Configure
+        shell: bash
+        env:
+          CC: ${{ matrix.cc }}
+          CXX: ${{ matrix.cxx }}
+        run: |
+          cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Debug \
+              -DCMAKE_CXX_STANDARD=${{ matrix.std }} \
+              -DNANOPB_MCPP_BUILD_TESTS=ON -DNANOPB_MCPP_BUILD_EXAMPLES=ON \
+              -DNANOPB_MCPP_WERROR=ON \
+              -DNANOPB_MCPP_PYTHON="$(command -v python)"
+      - name: Build
+        run: cmake --build build -j 4
+      - name: Test
+        run: ctest --test-dir build -j 4
+
+  sanitizers:
+    # AddressSanitizer and UndefinedBehaviorSanitizer
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        compiler: [gcc-14, clang-18]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup-python-env
+        with:
+          extras: protoc
+      - uses: ./.github/actions/setup-cpp
+        with:
+          key: sanitizers-${{ matrix.compiler }}
+      - name: Build and test
+        env:
+          CC: ${{ matrix.compiler == 'gcc-14' && 'gcc-14' || 'clang-18' }}
+          CXX: ${{ matrix.compiler == 'gcc-14' && 'g++-14' || 'clang++-18' }}
+          ASAN_OPTIONS: detect_leaks=1:abort_on_error=1
+          UBSAN_OPTIONS: print_stacktrace=1:halt_on_error=1
+        run: |
+          cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Debug -DNANOPB_MCPP_BUILD_TESTS=ON \
+              -DNANOPB_MCPP_SANITIZE=ON -DNANOPB_MCPP_PYTHON="$(command -v python)"
+          cmake --build build -j 4
+          ctest --test-dir build -j 4
+
+  coverage:
+    # Line coverage of the runtime, at least 95 %
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup-python-env
+        with:
+          extras: protoc
+          extra-packages: gcovr
+      - uses: ./.github/actions/setup-cpp
+        with:
+          key: coverage
+      - name: Build and test
+        env:
+          CC: gcc-14
+          CXX: g++-14
+        run: |
+          cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Debug -DNANOPB_MCPP_BUILD_TESTS=ON \
+              -DNANOPB_MCPP_COVERAGE=ON -DNANOPB_MCPP_PYTHON="$(command -v python)"
+          cmake --build build -j 4
+          ctest --test-dir build -j 4
+      - name: Report
+        run: |
+          gcovr --gcov-executable gcov-14 --merge-lines -r . --filter src/ --filter include/ \
+              --exclude-unreachable-branches --fail-under-line 95 \
+              --txt --html-details build/coverage/index.html --cobertura build/coverage.xml
+          gcovr --gcov-executable gcov-14 --merge-lines -r . --filter src/ --filter include/ \
+              --markdown >> "$GITHUB_STEP_SUMMARY" || true
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: coverage
+          path: build/coverage/
+          retention-days: 14
+
+  nanopb-versions:
+    # The runtime and interoperation tests with every supported nanopb release, and with
+    # nanopb-tag (nightly: master) only when given, so that upstream changes
+    # never block a pull request.
+    name: nanopb ${{ matrix.tag }}
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        tag: >-
+          ${{ fromJSON(inputs.nanopb-tag
+          && format('["0.4.8","0.4.9.1","{0}"]', inputs.nanopb-tag)
+          || '["0.4.8","0.4.9.1"]') }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup-python-env
+        with:
+          extras: protoc
+      - uses: ./.github/actions/setup-cpp
+        with:
+          key: nanopb-${{ matrix.tag }}
+      - name: Build and test
+        env:
+          TAG: ${{ matrix.tag }}
+        run: |
+          cmake -S . -B build -G Ninja -DNANOPB_MCPP_BUILD_TESTS=ON \
+              -DNANOPB_MCPP_NANOPB_GIT_TAG="$TAG" -DNANOPB_MCPP_PYTHON="$(command -v python)"
+          cmake --build build -j 4
+          ctest --test-dir build -j 4
+
+  examples:
+    # The example through find_package() from the
+    # source tree, FetchContent and an installed package.
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, macos-14, windows-2022]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup-python-env
+        with:
+          extras: protoc
+      - uses: ./.github/actions/setup-cpp
+        with:
+          key: examples-${{ matrix.os }}
+      - name: find_package() from the source tree
+        shell: bash
+        run: |
+          py="$(command -v python)"
+          cmake -S examples/cmake -B build/ex-tree -G Ninja -Dnanopb_mcpp_DIR="$PWD/cmake" \
+              -DNANOPB_MCPP_PYTHON="$py"
+          cmake --build build/ex-tree
+          build/ex-tree/sensor_example
+      - name: FetchContent
+        shell: bash
+        run: |
+          cmake -S examples/cmake -B build/ex-fetch -G Ninja -DEXAMPLE_USE_FETCHCONTENT=ON \
+              -DNANOPB_MCPP_PYTHON="$(command -v python)"
+          cmake --build build/ex-fetch
+          build/ex-fetch/sensor_example
+      - name: Installed package
+        shell: bash
+        run: |
+          py="$(command -v python)"
+          cmake -S . -B build/lib -G Ninja -DCMAKE_BUILD_TYPE=Release -DNANOPB_MCPP_PYTHON="$py"
+          cmake --build build/lib
+          cmake --install build/lib --prefix "$PWD/build/prefix"
+          # relocatable: move the prefix before using it
+          mv build/prefix build/moved-prefix
+          cmake -S examples/cmake -B build/ex-installed -G Ninja \
+              -DCMAKE_PREFIX_PATH="$PWD/build/moved-prefix" -DNANOPB_MCPP_PYTHON="$py"
+          cmake --build build/ex-installed
+          build/ex-installed/sensor_example

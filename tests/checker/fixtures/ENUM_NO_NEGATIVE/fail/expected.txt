@@ -1,0 +1,2 @@
+ENUM_NO_NEGATIVE: a.proto:8: enum value fx.Level.LEVEL_LOW is negative (-1); peers that decode the enum as unsigned reject it. Use a value of zero or more.
+1 findings: 1 error

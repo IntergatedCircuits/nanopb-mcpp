@@ -1,0 +1,2 @@
+MAX_SIZE_GROWTH (warning): device.proto:7: the maximum encoded size of fx.Device grows from 2 to 3 octets. Check that the buffers of all peers hold 3 octets.
+1 findings: 1 warning

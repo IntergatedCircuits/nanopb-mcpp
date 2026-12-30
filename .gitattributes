@@ -1,0 +1,6 @@
+* text=auto eol=lf
+*.bat text eol=crlf
+*.cmd text eol=crlf
+*.bin binary
+# Generated golden output: compared byte for byte, shown as generated in diffs.
+tests/golden/expected/** text eol=lf linguist-generated=true

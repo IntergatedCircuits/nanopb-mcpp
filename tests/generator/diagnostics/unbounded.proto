@@ -1,0 +1,12 @@
+// SPDX-License-Identifier: Zlib
+syntax = "proto3";
+
+package diag;
+
+message Unbounded {
+  string name = 1;
+  bytes data = 2;
+  repeated uint32 values = 3;
+  repeated string tags = 4;
+  map<string, int32> counts = 5;
+}

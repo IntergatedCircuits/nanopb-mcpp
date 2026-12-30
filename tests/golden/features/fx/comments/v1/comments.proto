@@ -1,0 +1,28 @@
+// SPDX-License-Identifier: Zlib
+syntax = "proto3";
+
+package fx.comments.v1;
+
+// The state of a lamp.
+//
+// A second paragraph, with a */ that must not end the comment.
+enum State {
+  // Not known.
+  STATE_UNSPECIFIED = 0;
+  STATE_ON = 1;  // Lamp is lit.
+  STATE_OFF = 2;
+}
+
+/* A lamp with a block comment. */
+message Lamp {
+  // Its state.
+  State state = 1;
+  uint32 brightness = 2;  // In percent.
+  // How it is switched.
+  oneof control {
+    // By hand.
+    bool manual = 3;
+    // By a timer, in seconds.
+    uint32 timer_s = 4;
+  }
+}

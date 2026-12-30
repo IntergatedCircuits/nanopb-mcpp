@@ -1,0 +1,4 @@
+BOUNDED: a.proto:7: field fx.A.name (string) has no bound. Set max_length in the .options file, for example 'fx.A.name max_length:16'.
+BOUNDED: a.proto:8: field fx.A.values (repeated int32) has no bound. Set max_count in the .options file, for example 'fx.A.values max_count:8'.
+BOUNDED: a.proto:9: field fx.A.table (repeated map) has no bound. Set max_count in the .options file, for example 'fx.A.table max_count:8'.
+3 findings: 3 errors

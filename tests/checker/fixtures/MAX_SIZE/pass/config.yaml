@@ -1,0 +1,4 @@
+limits:
+  max_encoded_size: 8
+  messages:
+    fx.A: 12

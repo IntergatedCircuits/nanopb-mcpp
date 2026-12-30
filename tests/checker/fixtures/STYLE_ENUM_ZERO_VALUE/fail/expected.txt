@@ -1,0 +1,2 @@
+STYLE_ENUM_ZERO_VALUE (warning): fx/color.proto:7: the zero value COLOR_NONE of fx.Color is not named *_UNSPECIFIED. Rename it to COLOR_UNSPECIFIED.
+1 findings: 1 warning

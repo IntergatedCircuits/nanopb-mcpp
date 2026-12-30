@@ -1,0 +1,15 @@
+// SPDX-License-Identifier: Zlib
+syntax = "proto3";
+
+package ztest.wide.v1;
+
+// The 64-bit fields, left out with CONFIG_NANOPB_WITHOUT_64BIT.
+message Wide {
+  int64 i64 = 1;
+  uint64 u64 = 2;
+  sint64 s64 = 3;
+  fixed64 f64 = 4;
+  sfixed64 sf64 = 5;
+  double db = 6;
+  repeated sint64 values = 7;
+}

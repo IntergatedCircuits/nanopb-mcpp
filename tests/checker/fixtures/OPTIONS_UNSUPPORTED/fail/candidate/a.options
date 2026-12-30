@@ -1,0 +1,4 @@
+# SPDX-License-Identifier: Zlib
+fx.A.name  type:FT_POINTER
+fx.A       packed_struct:true
+fx.A.value anonymous_oneof:true

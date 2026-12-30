@@ -1,0 +1,138 @@
+# Documentation site: builds with Sphinx, Doxygen and
+# Breathe on every change, checks the links, and publishes to GitHub Pages:
+# main to /main/, each release tag vX.Y.Z to /X.Y/, with /latest/ and the
+# site root pointing to the newest release. The latest benchmark results of
+# main are part of the main build.
+name: docs
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+  workflow_run:
+    workflows: [bench]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: docs-${{ github.event.workflow_run.head_branch || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      actions: read  # results artifact of the bench workflow
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+      - uses: ./.github/actions/setup-python-env
+        with:
+          extras: docs
+          extra-packages: -r docs/requirements.txt
+      - name: Install Doxygen
+        run: sudo apt-get update && sudo apt-get install -y doxygen
+      - name: Latest benchmark results of main
+        if: github.event_name != 'pull_request'
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ github.event.workflow_run.id }}
+        run: |
+          if [ -z "$RUN_ID" ]; then
+            RUN_ID=$(gh run list --workflow bench.yml --branch main --status success \
+                --limit 1 --json databaseId --jq '.[0].databaseId')
+          fi
+          gh run download "$RUN_ID" --name bench-results --dir build/bench-results
+          echo "NANOPB_MCPP_BENCH_RESULTS=$PWD/build/bench-results" >> "$GITHUB_ENV"
+      - name: Version
+        id: version
+        env:
+          REF: ${{ github.ref }}
+          REF_NAME: ${{ github.ref_name }}
+        run: |
+          case "$REF" in
+            refs/tags/v*) v="${REF_NAME#v}"; dir="${v%.*}" ;;
+            *) v=main; dir=main ;;
+          esac
+          echo "NANOPB_MCPP_DOCS_VERSION=$v" >> "$GITHUB_ENV"
+          echo "dir=$dir" >> "$GITHUB_OUTPUT"
+      - name: Build
+        run: python -m sphinx -b html -W --keep-going docs build/docs/html
+      - name: Check links
+        run: python -m sphinx -b linkcheck docs build/docs/linkcheck
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: docs-html-${{ steps.version.outputs.dir }}
+          path: build/docs/html/
+          retention-days: 14
+
+  publish:
+    needs: build
+    if: >-
+      github.event_name != 'pull_request' &&
+      (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v') ||
+       github.event_name == 'workflow_run')
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write  # the gh-pages branch
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: site
+      - name: Check out gh-pages, or start it on the first publication
+        working-directory: site
+        run: |
+          if git fetch --depth=1 origin gh-pages; then
+            git checkout -B gh-pages FETCH_HEAD
+          else
+            git checkout --orphan gh-pages
+            git rm -rfq .
+          fi
+      - name: Version
+        id: version
+        env:
+          REF: ${{ github.ref }}
+          REF_NAME: ${{ github.ref_name }}
+        run: |
+          case "$REF" in
+            refs/tags/v*) v="${REF_NAME#v}"; echo "dir=${v%.*}" >> "$GITHUB_OUTPUT"; echo "release=1" >> "$GITHUB_OUTPUT" ;;
+            *) echo "dir=main" >> "$GITHUB_OUTPUT"; echo "release=0" >> "$GITHUB_OUTPUT" ;;
+          esac
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: docs-html-${{ steps.version.outputs.dir }}
+          path: html
+      - name: Update the site
+        env:
+          DIR: ${{ steps.version.outputs.dir }}
+          RELEASE: ${{ steps.version.outputs.release }}
+        run: |
+          cd site
+          rm -rf "$DIR"
+          cp -r ../html "$DIR"
+          touch .nojekyll
+          # versions.json: every published version, newest release first
+          ls -d */ | tr -d / | grep -E '^(main|[0-9]+\.[0-9]+)$' | sort -t. -k1,1nr -k2,2nr \
+              | python3 -c 'import json,sys; print(json.dumps([l.strip() for l in sys.stdin]))' \
+              > versions.json
+          if [ "$RELEASE" = 1 ]; then
+            rm -rf latest
+            cp -r "$DIR" latest
+            printf '<!DOCTYPE html><meta http-equiv="refresh" content="0; url=latest/">\n' > index.html
+          elif [ ! -f index.html ]; then
+            printf '<!DOCTYPE html><meta http-equiv="refresh" content="0; url=main/">\n' > index.html
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Publish documentation ${DIR}" || exit 0
+          git push origin gh-pages

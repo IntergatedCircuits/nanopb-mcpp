@@ -1,0 +1,12 @@
+// SPDX-License-Identifier: Zlib
+syntax = "proto3";
+
+package ext.a.v1;
+
+message Small {
+  string text = 1;
+}
+
+message Other {
+  repeated uint32 values = 1;
+}

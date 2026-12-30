@@ -1,0 +1,15 @@
+# SPDX-License-Identifier: Zlib
+#
+# Package configuration of an installed nanopb-mcpp.
+
+@PACKAGE_INIT@
+
+include(CMakeFindDependencyMacro)
+set(NANOPB_MCPP_NANOPB_INSTALLED @NANOPB_MCPP_NANOPB_BUILT@)
+if(NOT NANOPB_MCPP_NANOPB_INSTALLED)
+  find_dependency(nanopb CONFIG)
+endif()
+include("${CMAKE_CURRENT_LIST_DIR}/nanopb_mcpp-targets.cmake")
+set_and_check(NANOPB_MCPP_ROOT "@PACKAGE_NANOPB_MCPP_INSTALL_DATADIR@")
+include("${CMAKE_CURRENT_LIST_DIR}/NanopbMcppGenerate.cmake")
+check_required_components(nanopb_mcpp)

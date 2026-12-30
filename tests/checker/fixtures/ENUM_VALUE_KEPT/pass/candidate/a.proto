@@ -1,0 +1,11 @@
+// SPDX-License-Identifier: Zlib
+syntax = "proto3";
+
+package fx;
+
+enum Mode {
+  reserved 2;
+  reserved "MODE_OFF";
+  MODE_UNSPECIFIED = 0;
+  MODE_ON = 1;
+}

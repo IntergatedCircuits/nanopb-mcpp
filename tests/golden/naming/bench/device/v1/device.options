@@ -1,0 +1,7 @@
+# SPDX-License-Identifier: Zlib
+bench.device.v1.Device.sensors     max_count:4
+bench.device.v1.Device.Sensor.name max_length:11
+bench.device.v1.Device.message     max_length:23
+bench.device.v1.Device.serial      max_size:8
+bench.device.v1.Device.samples     max_count:6
+bench.device.v1.Device.kinds       max_count:4

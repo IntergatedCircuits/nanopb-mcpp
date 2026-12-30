@@ -1,0 +1,42 @@
+# Developer Certificate of Origin: every commit of a pull request must
+# carry a Signed-off-by line that matches its author. Make this a required
+# check in the branch protection of main.
+name: dco
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dco-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  signoff:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - name: Check Signed-off-by
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          status=0
+          for commit in $(git rev-list --no-merges "$BASE..$HEAD"); do
+            author="$(git log -1 --format='%an <%ae>' "$commit")"
+            signoffs="$(git log -1 --format='%(trailers:key=Signed-off-by,valueonly)' "$commit")"
+            if grep -Fxq "$author" <<< "$signoffs"; then
+              echo "ok      $(git log -1 --format='%h %s' "$commit")"
+            else
+              echo "::error::commit $(git log -1 --format='%h %s' "$commit") has no" \
+                   "'Signed-off-by: $author'; amend it with git commit --amend -s"
+              status=1
+            fi
+          done
+          exit "$status"

@@ -1,0 +1,2 @@
+rules:
+  STYLE_*: warning

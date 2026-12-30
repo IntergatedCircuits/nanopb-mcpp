@@ -1,0 +1,105 @@
+# Linters: ruff and mypy on Python, clang-format and clang-tidy on
+# C++, gersemi on CMake, markdownlint, actionlint, and the licence line of source files.
+name: lint
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: lint-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  python:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup-python-env
+        with:
+          extras: test,lint
+      - name: ruff
+        run: ruff check . && ruff format --check .
+      - name: mypy
+        run: mypy
+
+  cpp:
+    runs-on: ubuntu-24.04
+    env:
+      CLANG: "22" # .clang-format has a section for C, which clang-format 18 rejects
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup-python-env
+        with:
+          extras: protoc
+      - name: Install tools
+        run: |
+          wget -qO- https://apt.llvm.org/llvm-snapshot.gpg.key |
+            sudo tee /etc/apt/trusted.gpg.d/apt.llvm.org.asc
+          echo "deb http://apt.llvm.org/noble/ llvm-toolchain-noble-$CLANG main" |
+            sudo tee "/etc/apt/sources.list.d/llvm-$CLANG.list"
+          sudo apt-get update
+          sudo apt-get install -y ninja-build "clang-$CLANG" "clang-tidy-$CLANG" "clang-format-$CLANG"
+      - name: clang-format
+        run: |
+          git ls-files -- 'include/*.hpp' 'src/*.cpp' 'src/*.c' 'tests/*.cpp' 'tests/*.hpp' \
+              'tests/*.c' 'tests/*.h' \
+              'examples/*.cpp' 'samples/*.cpp' 'samples/*.c' 'samples/*.h' 'bench/*.cpp' ':!:tests/golden/expected/*' |
+            xargs --no-run-if-empty "clang-format-$CLANG" --dry-run --Werror
+      - name: clang-tidy
+        run: |
+          cmake -S . -B build -G Ninja -DCMAKE_CXX_COMPILER="clang++-$CLANG" \
+              -DCMAKE_C_COMPILER="clang-$CLANG" -DCMAKE_EXPORT_COMPILE_COMMANDS=ON \
+              -DNANOPB_MCPP_PYTHON="$(command -v python)"
+          "clang-tidy-$CLANG" -p build --quiet src/*.cpp
+
+  cmake:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+      - name: gersemi
+        run: |
+          python -m pip install gersemi==0.30.0
+          git ls-files -- 'CMakeLists.txt' '*/CMakeLists.txt' '*.cmake' | xargs gersemi --check
+
+  markdown:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: markdownlint
+        run: npx --yes markdownlint-cli2@0.24.2 "**/*.md" "#build" "#.venv" "#**/node_modules"
+
+  actions:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: actionlint
+        run: |
+          GOBIN="$RUNNER_TEMP/bin" go install github.com/rhysd/actionlint/cmd/actionlint@v1.7.12
+          "$RUNNER_TEMP/bin/actionlint" -color
+
+  licence:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: SPDX-License-Identifier in source files, no copyright holder
+        run: python3 .github/scripts/check_spdx.py

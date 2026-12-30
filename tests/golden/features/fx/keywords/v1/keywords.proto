@@ -1,0 +1,26 @@
+// SPDX-License-Identifier: Zlib
+syntax = "proto3";
+
+package fx.keywords.v1;
+
+// Names that are C++ keywords get a trailing underscore, as protoc does.
+message Keywords {
+  int32 class = 1;
+  int32 namespace = 2;
+  int32 new = 3;
+  int32 delete = 4;
+  int32 register = 5;
+  int32 typename = 6;
+  int32 requires = 7;
+  int32 concept = 8;
+  int32 co_await = 9;
+  int32 NULL = 10;
+  string auto = 11;
+  repeated int32 template = 12;
+  oneof union {
+    int32 this = 13;
+    string switch = 14;
+  }
+  int32 camelCaseName = 15;
+  int32 name_with_123_digits = 16;
+}

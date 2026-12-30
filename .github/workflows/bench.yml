@@ -1,0 +1,63 @@
+# Benchmark against nanopb C on a Cortex-M33 in QEMU:
+# fails a pull request that exceeds a budget; the results of main are
+# published with the documentation (docs.yml).
+name: bench
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: bench-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # nanopb whose C runtime and generator both libraries use
+  NANOPB_REPOSITORY: https://github.com/nanopb/nanopb.git
+  NANOPB_REF: 0.4.9.1
+
+jobs:
+  bench:
+    runs-on: ubuntu-24.04
+    container:
+      # the Zephyr CI image: Zephyr SDK with arm-zephyr-eabi GCC, picolibc and QEMU
+      image: ghcr.io/zephyrproject-rtos/ci:v0.29.4
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Set up Python
+        run: |
+          python3 -m venv /tmp/venv
+          /tmp/venv/bin/pip install -e ".[protoc]"
+      - name: Fetch nanopb
+        run: git clone --depth 1 --branch "$NANOPB_REF" "$NANOPB_REPOSITORY" /tmp/nanopb
+      - name: Find the toolchain and QEMU
+        run: |
+          gcc=$(find /opt/toolchains -path '*arm-zephyr-eabi/bin/arm-zephyr-eabi-gcc' | head -n 1)
+          qemu=$(command -v qemu-system-arm || find /opt/toolchains -name qemu-system-arm -type f | head -n 1)
+          test -n "$gcc" && test -n "$qemu"
+          echo "BENCH_TOOLCHAIN=${gcc%gcc}" >> "$GITHUB_ENV"
+          echo "BENCH_QEMU=$qemu" >> "$GITHUB_ENV"
+      - name: Run
+        run: |
+          /tmp/venv/bin/python bench/run_bench.py --build build/bench --nanopb /tmp/nanopb \
+              --toolchain "$BENCH_TOOLCHAIN" --qemu "$BENCH_QEMU" --jobs 4
+      - name: Summary
+        if: always()
+        run: |
+          /tmp/venv/bin/python bench/summarize.py build/bench/results >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: bench-results
+          path: build/bench/results/
+          retention-days: 90
+      - name: Check the budgets
+        run: /tmp/venv/bin/python bench/check_budgets.py build/bench/results

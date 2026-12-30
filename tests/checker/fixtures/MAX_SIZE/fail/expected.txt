@@ -1,0 +1,2 @@
+MAX_SIZE: a.proto:6: message fx.A needs up to 12 octets encoded, more than the limit of 8. Lower the bounds of the message's fields, or raise the limit.
+1 findings: 1 error

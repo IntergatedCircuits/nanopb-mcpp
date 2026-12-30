@@ -1,0 +1,55 @@
+# Cross build for Cortex-M (newlib): the runtime and the golden
+# output with the Arm GNU Toolchain, and their sizes.
+name: cross
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cross-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  arm:
+    name: ${{ matrix.cpu }}
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        cpu: [cortex-m0plus, cortex-m4, cortex-m33]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup-python-env
+        with:
+          extras: protoc
+      - uses: ./.github/actions/setup-cpp
+        with:
+          key: cross-${{ matrix.cpu }}
+      - name: Install the Arm GNU Toolchain
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y gcc-arm-none-eabi libnewlib-arm-none-eabi libstdc++-arm-none-eabi-newlib
+      - name: Build
+        env:
+          CPU: ${{ matrix.cpu }}
+        run: |
+          cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=MinSizeRel \
+              -DCMAKE_TOOLCHAIN_FILE=cmake/toolchains/arm-none-eabi.cmake -DARM_CPU="$CPU" \
+              -DNANOPB_MCPP_BUILD_TESTS=ON -DNANOPB_MCPP_WERROR=ON \
+              -DNANOPB_MCPP_PYTHON="$(command -v python)"
+          cmake --build build -j 4 --target nanopb_mcpp_runtime golden_compile
+      - name: Sizes
+        run: |
+          {
+            echo "### Sizes for ${{ matrix.cpu }} (-Os)"
+            echo '```text'
+            find build -name '*.a' -print0 | xargs -0 arm-none-eabi-size -t
+            echo '```'
+          } | tee -a "$GITHUB_STEP_SUMMARY"

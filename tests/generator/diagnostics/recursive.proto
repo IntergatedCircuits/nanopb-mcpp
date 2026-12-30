@@ -1,0 +1,9 @@
+// SPDX-License-Identifier: Zlib
+syntax = "proto3";
+
+package diag;
+
+message Node {
+  uint32 value = 1;
+  Node next = 2;
+}

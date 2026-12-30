@@ -1,0 +1,2 @@
+PROTO3_ONLY: legacy.proto:2: legacy.proto uses syntax proto2; nanopb-mcpp accepts proto3 only. Convert the file to syntax = "proto3".
+1 findings: 1 error

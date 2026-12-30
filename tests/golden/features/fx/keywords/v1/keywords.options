@@ -1,0 +1,4 @@
+# SPDX-License-Identifier: Zlib
+fx.keywords.v1.Keywords.auto      max_length:3
+fx.keywords.v1.Keywords.template  max_count:2
+fx.keywords.v1.Keywords.switch    max_length:3

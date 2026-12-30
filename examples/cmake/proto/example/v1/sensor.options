@@ -1,0 +1,7 @@
+# SPDX-License-Identifier: Zlib
+example.v1.Reading.unit              max_length:7
+example.v1.Reading.history           max_count:8
+example.v1.Reading.labels            max_count:4
+example.v1.Reading.LabelsEntry.key   max_length:11
+example.v1.Reading.serial            max_size:6 fixed_length:true
+example.v1.Reading.remote            max_length:15

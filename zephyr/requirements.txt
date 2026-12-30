@@ -1,0 +1,4 @@
+# Python packages the generator needs in a Zephyr build. The generator itself
+# runs from this module, with the nanopb generator of the nanopb module.
+protobuf>=4.21,<8
+grpcio-tools>=1.50

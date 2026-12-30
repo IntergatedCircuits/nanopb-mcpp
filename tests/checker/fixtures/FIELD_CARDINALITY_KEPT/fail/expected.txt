@@ -1,0 +1,4 @@
+MAX_SIZE_GROWTH (warning): a.proto:6: the maximum encoded size of fx.A grows from 22 to 55 octets. Check that the buffers of all peers hold 55 octets.
+FIELD_CARDINALITY_KEPT: a.proto:7: field fx.A.a changes from singular to repeated. Keep the cardinality, or add a new field with a new number.
+FIELD_CARDINALITY_KEPT: a.proto:9: field fx.A.b changes from singular to in oneof choice. Keep the cardinality, or add a new field with a new number.
+3 findings: 2 errors, 1 warning

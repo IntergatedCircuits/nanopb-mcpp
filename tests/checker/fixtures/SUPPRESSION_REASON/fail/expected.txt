@@ -1,0 +1,3 @@
+SUPPRESSION_REASON: a.proto:8: the suppression of ENUM_NO_NEGATIVE gives no reason, so it does not suppress anything. Name known rule IDs and give the reason after them.
+ENUM_NO_NEGATIVE: a.proto:9: enum value fx.Level.LEVEL_LOW is negative (-1); peers that decode the enum as unsigned reject it. Use a value of zero or more.
+2 findings: 2 errors

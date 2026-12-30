@@ -1,0 +1,12 @@
+# pre-commit hooks of this repository. The lint hook checks the whole schema
+# when a .proto or .options file changes; set the inputs (proto_paths, files)
+# in .nanopb-mcpp-check.yaml or [tool.nanopb-mcpp-check] of pyproject.toml.
+- id: nanopb-mcpp-check
+  name: nanopb-mcpp-check lint
+  description: Check proto3 schemas for problems of nanopb and nanopb-mcpp peers
+  entry: nanopb-mcpp-check lint
+  language: python
+  additional_dependencies: ["grpcio-tools>=1.50"]
+  files: \.(proto|options)$
+  pass_filenames: false
+  require_serial: true

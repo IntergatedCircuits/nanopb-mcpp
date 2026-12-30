@@ -1,0 +1,103 @@
+# SPDX-License-Identifier: Zlib
+
+config ZEPHYR_NANOPB_MCPP_MODULE
+	bool
+
+menuconfig NANOPB_MCPP
+	bool "nanopb-mcpp: C++20 messages over nanopb"
+	depends on NANOPB
+	depends on CPP
+	depends on STD_CPP_VERSION >= 202002
+	# The runtime uses <span>, <string_view>, <optional> and <array>, which
+	# Zephyr's minimal C++ library does not provide.
+	select REQUIRES_FULL_LIBCPP
+	help
+	  Build the nanopb-mcpp runtime and provide the CMake function
+	  zephyr_nanopb_mcpp_sources(), which generates C++20 structs from
+	  .proto files: public members of bounded types
+	  (nanopb::inplace_string, nanopb::inplace_vector, ...), encoded and
+	  decoded by the free functions nanopb::encode() and nanopb::decode().
+	  The structs are stored as nanopb stores messages and are encoded and
+	  decoded by the nanopb library of the nanopb module, with the same
+	  configuration (CONFIG_NANOPB_NO_ERRMSG, CONFIG_NANOPB_BUFFER_ONLY,
+	  CONFIG_NANOPB_WITHOUT_64BIT...), so that C and C++ code in one
+	  application agree. The unchecked operations of the runtime
+	  (operator[], pop_back() on an empty container, * and -> of an empty
+	  nanopb::optional) are checked with __ASSERT_NO_MSG when
+	  CONFIG_ASSERT is enabled.
+
+	  Needs C++20 or newer (CONFIG_STD_CPP20) and a full C++ standard
+	  library.
+
+if NANOPB_MCPP
+
+choice NANOPB_MCPP_ENUM_SIZE_CHOICE
+	prompt "Size of generated enums"
+	default NANOPB_MCPP_ENUM_SIZE_NANOPB
+	help
+	  Selects the enum_size generator parameter for
+	  zephyr_nanopb_mcpp_sources(); a call can override it with
+	  ENUM_SIZE.
+
+	  The ARM EABI for bare-metal targets, which Zephyr follows, sizes a
+	  C enum by its values ("short enums", as GCC's -fshort-enums): an enum
+	  with values 0 to 255 takes 1 byte, up to 65535 2 bytes, else 4 bytes.
+	  nanopb stores a received enum value in a field of the enum's size and
+	  rejects a message whose value does not fit, so a receiver whose enum
+	  is 1 byte rejects a value of 256 that a newer revision of the schema
+	  may send. Other architectures (x86, RISC-V) use 4-byte C enums.
+
+config NANOPB_MCPP_ENUM_SIZE_NANOPB
+	bool "nanopb: as nanopb C stores them"
+	help
+	  An enum with the nanopb option enum_intsize gets a base type of that
+	  width; an enum without it the smallest base that holds its values,
+	  the size of nanopb's C enum with short enums. RAM stays close to
+	  nanopb C's, and a received value that does not fit makes the decoder
+	  reject the whole message, as it does for nanopb C peers of the same
+	  schema. The rule checker's ENUM_SIZE_KEPT finds the schema changes
+	  that cause it. See the enum size guide in the documentation.
+
+config NANOPB_MCPP_ENUM_SIZE_INT
+	bool "int: every enum holds any value"
+	help
+	  Every generated enum class has the base type int (4 bytes). It
+	  holds every value a newer revision of the schema may add.
+	  Enum fields take 4 bytes, repeated ones 4 bytes per item.
+
+endchoice
+
+config NANOPB_MCPP_ENUM_SIZE
+	string
+	default "int" if NANOPB_MCPP_ENUM_SIZE_INT
+	default "nanopb"
+
+choice NANOPB_MCPP_ORDER_CHOICE
+	prompt "Member order of generated structs"
+	default NANOPB_MCPP_ORDER_DECLARED
+	help
+	  Designated initializers must name the members of a struct in the
+	  order of its declaration, so the order is part of the generated API.
+
+config NANOPB_MCPP_ORDER_DECLARED
+	bool "declared: in the order of the .proto file"
+	help
+	  The members are in the order of the .proto file (by field number,
+	  as nanopb C orders them), which is also the order of designated
+	  initializers.
+
+config NANOPB_MCPP_ORDER_ALIGNED
+	bool "aligned: ordered by alignment, to avoid padding"
+	help
+	  The members are ordered by descending alignment, which saves the
+	  padding between them. Designated initializers must follow the
+	  generated order.
+
+endchoice
+
+config NANOPB_MCPP_ORDER
+	string
+	default "aligned" if NANOPB_MCPP_ORDER_ALIGNED
+	default "declared"
+
+endif # NANOPB_MCPP

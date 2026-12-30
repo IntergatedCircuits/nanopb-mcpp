@@ -1,0 +1,4 @@
+NAME_KEPT (warning): a.proto:2: message fx.Old was removed or renamed. Keep the old name, or update all code using it together with the schema.
+NAME_KEPT (warning): a.proto:7: field fx.A.speed is renamed to velocity. Keep the old name, or update all code using it together with the schema.
+NAME_KEPT (warning): a.proto:12: enum value MODE_FAST of fx.Mode is renamed to MODE_QUICK. Keep the old name, or update all code using it together with the schema.
+3 findings: 3 warnings

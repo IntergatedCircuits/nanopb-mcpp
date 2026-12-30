@@ -1,0 +1,32 @@
+// SPDX-License-Identifier: Zlib
+syntax = "proto3";
+
+package example.v1;
+
+// A position in millimetres.
+message Location {
+  sint32 x = 1;
+  sint32 y = 2;
+}
+
+// A reading of one sensor.
+message Reading {
+  // Kind of quantity measured.
+  enum Kind {
+    KIND_UNSPECIFIED = 0;
+    KIND_TEMPERATURE = 1;
+    KIND_HUMIDITY = 2;
+  }
+  Kind kind = 1;
+  float value = 2;
+  string unit = 3;
+  repeated uint32 history = 4;
+  optional sint32 offset = 5;
+  Location location = 6;
+  map<string, int32> labels = 7;
+  bytes serial = 8;
+  oneof source {
+    uint32 sensor_id = 9;
+    string remote = 10;
+  }
+}

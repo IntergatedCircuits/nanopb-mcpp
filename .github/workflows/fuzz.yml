@@ -1,0 +1,72 @@
+# Fuzzing: every fuzz_* target decodes arbitrary input and checks that
+# a decoded message re-encodes and decodes to an equal one. Short runs on pull
+# requests; the nightly workflow calls this one with longer runs. New inputs
+# that the fuzzer finds are uploaded; add the interesting ones to tests/fuzz/seeds/.
+name: fuzz
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_call:
+    inputs:
+      seconds:
+        description: Run time per target in seconds
+        type: number
+        default: 60
+
+permissions:
+  contents: read
+
+concurrency:
+  group: fuzz-${{ github.ref }}-${{ inputs.seconds }}
+  cancel-in-progress: true
+
+jobs:
+  libfuzzer:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 360
+    env:
+      SECONDS_PER_TARGET: ${{ inputs.seconds || 60 }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup-python-env
+        with:
+          extras: protoc
+      - uses: ./.github/actions/setup-cpp
+        with:
+          key: fuzz
+      - name: Build
+        env:
+          CC: clang-18
+          CXX: clang++-18
+        run: |
+          cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \
+              -DNANOPB_MCPP_BUILD_FUZZERS=ON -DNANOPB_MCPP_PYTHON="$(command -v python)"
+          cmake --build build -j 4
+      - name: Run
+        run: |
+          mkdir -p build/fuzz-new build/fuzz-crashes
+          status=0
+          for fuzzer in $(find build -type f -perm -u+x -name 'fuzz_*' | sort); do
+            name="$(basename "$fuzzer")"
+            seeds="build/tests/fuzz/seeds/$name"
+            mkdir -p "build/fuzz-new/$name"
+            echo "::group::$name, ${SECONDS_PER_TARGET} s"
+            "$fuzzer" -max_total_time="$SECONDS_PER_TARGET" -timeout=10 -rss_limit_mb=2048 \
+                -artifact_prefix="build/fuzz-crashes/$name-" \
+                "build/fuzz-new/$name" "$seeds" || status=1
+            echo "::endgroup::"
+          done
+          exit "$status"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: fuzz-findings
+          path: |
+            build/fuzz-new/
+            build/fuzz-crashes/
+          retention-days: 14
+          if-no-files-found: ignore

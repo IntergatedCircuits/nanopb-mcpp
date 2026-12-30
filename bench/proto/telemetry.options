@@ -1,0 +1,12 @@
+# SPDX-License-Identifier: Zlib
+telemetry.v1.Measurement.unit               max_length:7
+telemetry.v1.MeasurementBatch.measurements  max_count:4
+telemetry.v1.StateChange.states             max_count:6
+telemetry.v1.Version.label                  max_length:15
+telemetry.v1.DeviceInfo.serial              max_length:23
+telemetry.v1.DeviceInfo.model               max_length:31
+telemetry.v1.DeviceInfo.uuid                max_size:16
+telemetry.v1.Event.text                     max_length:39
+telemetry.v1.EventLog.events                max_count:4
+telemetry.v1.Command.set_name               max_length:31
+telemetry.v1.Status.readings                max_count:8

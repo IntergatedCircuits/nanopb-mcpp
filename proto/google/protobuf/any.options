@@ -1,0 +1,6 @@
+# SPDX-License-Identifier: Zlib
+#
+# Default bounds of google.protobuf.Any for nanopb-mcpp. Override them
+# with an options file of the same path earlier in the options path (-I).
+google.protobuf.Any.type_url  max_length:96
+google.protobuf.Any.value     max_size:128

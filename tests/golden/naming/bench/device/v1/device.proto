@@ -1,0 +1,39 @@
+// SPDX-License-Identifier: Zlib
+syntax = "proto3";
+package bench.device.v1;
+
+import "bench/common/v1/common.proto";
+
+message Idle {
+  uint32 since_s = 1;
+}
+
+// A device with its sensors.
+message Device {
+  // One sensor of the device.
+  message Sensor {
+    enum Kind {
+      KIND_UNSPECIFIED = 0;
+      KIND_TEMPERATURE = 1;
+      KIND_PRESSURE = 2;
+    }
+    Kind kind = 1;
+    float value = 2;
+    string name = 3;
+  }
+
+  repeated Sensor sensors = 1;
+  bench.common.v1.Version firmware = 2;
+  bench.common.v1.Severity severity = 3;
+  optional uint32 uptime_s = 4;
+  oneof state {
+    Idle idle = 5;
+    uint32 error_code = 6;
+    string message = 7;
+  }
+  bytes serial = 8;
+  repeated uint32 samples = 9;
+  bool class = 10;
+  int32 lastValue = 11;
+  repeated Sensor.Kind kinds = 12;
+}

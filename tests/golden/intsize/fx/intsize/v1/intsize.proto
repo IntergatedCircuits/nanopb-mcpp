@@ -1,0 +1,33 @@
+// SPDX-License-Identifier: Zlib
+syntax = "proto3";
+
+package fx.intsize.v1;
+
+import "nanopb.proto";
+
+// enum_intsize IS_16 in the options file.
+enum Sized {
+  SIZED_ZERO = 0;
+  SIZED_ONE = 1;
+}
+
+// enum_intsize IS_8 inline; with negative values the base is signed.
+enum Tiny {
+  option (nanopb_enumopt).enum_intsize = IS_8;
+  TINY_ZERO = 0;
+  TINY_MINUS = -1;
+  TINY_ONE = 1;
+}
+
+// enum_intsize IS_32 for an enum that may grow.
+enum Growing {
+  GROWING_ZERO = 0;
+  GROWING_ONE = 1;
+}
+
+message Holder {
+  Sized sized = 1;
+  Tiny tiny = 2;
+  repeated Growing growing = 3;
+  bool flag = 4;
+}

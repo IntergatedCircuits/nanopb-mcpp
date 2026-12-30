@@ -1,0 +1,4 @@
+# SPDX-License-Identifier: Zlib
+#
+# Default bounds of google.protobuf.FieldMask for nanopb-mcpp.
+google.protobuf.FieldMask.paths  max_count:8 max_length:32

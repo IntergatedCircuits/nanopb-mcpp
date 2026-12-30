@@ -1,0 +1,5 @@
+# SPDX-License-Identifier: Zlib
+mixed.v1.Telemetry.source  max_length:11
+mixed.v1.Telemetry.track   max_count:3
+mixed.v1.Telemetry.raw     max_size:4
+mixed.v1.Telemetry.note    max_length:15

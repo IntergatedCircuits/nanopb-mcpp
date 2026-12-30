@@ -1,0 +1,2 @@
+FILE_KEPT (warning): b.proto:10: fx.Shared moves from a.proto to b.proto. Keep the type in its file, or update the includes of the code using it.
+1 findings: 1 warning

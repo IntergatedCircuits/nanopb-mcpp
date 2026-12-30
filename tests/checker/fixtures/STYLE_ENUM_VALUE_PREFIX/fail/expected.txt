@@ -1,0 +1,2 @@
+STYLE_ENUM_VALUE_PREFIX (warning): fx/color.proto:8: enum value RED of fx.Color does not start with COLOR_. Rename it to COLOR_RED.
+1 findings: 1 warning

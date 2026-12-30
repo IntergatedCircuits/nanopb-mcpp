@@ -1,0 +1,17 @@
+# SPDX-License-Identifier: Zlib
+points {
+  x: -15
+  y: 264
+}
+points {
+  x: -1936200208
+  y: 212
+}
+unit: UNIT_MM
+center {
+  x: -940502310
+  y: 1907171327
+}
+caption {
+  text: "pm5w4xe75pmbhuh.v39p"
+}

@@ -1,0 +1,22 @@
+# SPDX-License-Identifier: Zlib
+middle {
+  inner {
+    deepest {
+      value: 292
+      level: LEVEL_DEEP
+    }
+    more {
+      value: 2587892283
+      level: LEVEL_DEEP
+    }
+  }
+}
+deepest {
+  value: 2038062406
+  level: LEVEL_DEEP
+}
+level: LEVEL_DEEP
+single {
+  value: 2690067275
+  level: LEVEL_DEEP
+}

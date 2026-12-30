@@ -1,0 +1,13 @@
+# SPDX-License-Identifier: Zlib
+fx.scalars.v1.RepeatedScalars.*  max_count:4
+fx.scalars.v1.IntSizes.i8        int_size:IS_8
+fx.scalars.v1.IntSizes.u16       int_size:IS_16
+fx.scalars.v1.IntSizes.s32       int_size:IS_32
+fx.scalars.v1.IntSizes.u8        int_size:IS_8
+fx.scalars.v1.IntSizes.r16       int_size:IS_16 max_count:3
+fx.scalars.v1.IntSizes.o8        int_size:IS_8
+fx.scalars.v1.FixedArrays.values  max_count:3 fixed_count:true
+fx.scalars.v1.FixedArrays.corners max_count:2 fixed_count:true
+fx.scalars.v1.Large.blob         max_size:300
+fx.scalars.v1.Large.flags        max_count:5000
+fx.scalars.v1.Holder.points      max_count:2

@@ -1,0 +1,3 @@
+FIELD_TYPE_KEPT: a.proto:7: field fx.A.a changes type from int32 to sint32; peers of the other revision misread the value or reject the message. Keep the field type, or add a new field with the new type and a new number.
+FIELD_TYPE_KEPT: a.proto:8: field fx.A.b changes type from fixed32 to float; peers of the other revision misread the value or reject the message. Keep the field type, or add a new field with the new type and a new number.
+2 findings: 2 errors

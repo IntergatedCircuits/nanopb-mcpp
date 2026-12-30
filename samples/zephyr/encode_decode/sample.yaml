@@ -1,0 +1,43 @@
+sample:
+  name: nanopb-mcpp encode and decode
+  description: Encode a message with nanopb-mcpp, decode it and print it
+common:
+  tags: nanopb_mcpp
+  min_ram: 16
+  platform_exclude:
+    - qemu_x86_tiny
+  harness: console
+  harness_config:
+    type: multi_line
+    ordered: true
+    regex:
+      - "original: mode=MODE_RUNNING name=pump-3 temperatures=21,-4, uptime=3600 message=all good"
+      - "set_name too long: refused, name still pump-3"
+      - "encoded \\d+ of at most \\d+ octets:( [0-9a-f]{2})+"
+      - "decoded: mode=MODE_RUNNING name=pump-3 temperatures=21,-4, uptime=3600 message=all good"
+      - "done"
+tests:
+  sample.nanopb_mcpp.encode_decode:
+    platform_allow:
+      - native_sim
+      - native_sim/native/64
+      - qemu_cortex_m3
+      - mps2/an521/cpu0
+      - qemu_x86
+      - qemu_riscv32
+    integration_platforms:
+      - native_sim
+      - native_sim/native/64
+      - qemu_cortex_m3
+      - mps2/an521/cpu0
+      - qemu_x86
+      - qemu_riscv32
+  sample.nanopb_mcpp.encode_decode.enum_int:
+    extra_configs:
+      - CONFIG_NANOPB_MCPP_ENUM_SIZE_INT=y
+    platform_allow:
+      - native_sim
+      - qemu_cortex_m3
+    integration_platforms:
+      - native_sim
+      - qemu_cortex_m3

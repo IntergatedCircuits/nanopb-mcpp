@@ -1,0 +1,10 @@
+// SPDX-License-Identifier: Zlib
+syntax = "proto3";
+
+package fx;
+
+enum Level {
+  LEVEL_UNSPECIFIED = 0;
+  // nanopb-mcpp-check: ignore ENUM_NO_NEGATIVE all peers are built from this schema
+  LEVEL_LOW = -1;
+}

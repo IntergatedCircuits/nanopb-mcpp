@@ -1,0 +1,27 @@
+// SPDX-License-Identifier: Zlib
+syntax = "proto3";
+
+package fx.maps.v1;
+
+enum Level {
+  LEVEL_UNSPECIFIED = 0;
+  LEVEL_HIGH = 1;
+}
+
+message Item {
+  uint32 id = 1;
+  string name = 2;
+}
+
+message Maps {
+  map<string, int32> counters = 1;
+  map<int32, string> names = 2;
+  map<uint64, Item> items = 3;
+  map<string, Level> levels = 4;
+  map<bool, bytes> flags = 5;
+  map<int32, Chunks> chunks = 6;
+}
+
+message Chunks {
+  repeated bytes parts = 1;
+}

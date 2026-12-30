@@ -1,0 +1,13 @@
+// SPDX-License-Identifier: Zlib
+syntax = "proto3";
+
+// A file without package: the types are in the global namespace.
+enum GlobalKind {
+  GLOBAL_KIND_UNSPECIFIED = 0;
+  GLOBAL_KIND_A = 1;
+}
+
+message GlobalMessage {
+  GlobalKind kind = 1;
+  int32 value = 2;
+}

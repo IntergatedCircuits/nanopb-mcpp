@@ -1,0 +1,8 @@
+CPP_NAME_CONFLICT (warning): a.proto:7: field fx.A.class is the C++ keyword class; the generated name is class_. Rename the element.
+CPP_NAME_CONFLICT (warning): a.proto:8: field fx.A.min has the name of the common macro min; the generated name is min_. Rename the element.
+CPP_NAME_CONFLICT (warning): a.proto:9: message fx.A: field field_number and the generated constant both need the C++ name 'field_number'. Rename the element.
+CPP_NAME_CONFLICT (warning): a.proto:11: oneof fx.A.which: field reset and the generated member both need the C++ name 'reset'. Rename the element.
+CPP_NAME_CONFLICT (warning): a.proto:12: oneof fx.A.which (enum Case): field none and the case of no member both need the C++ name 'none'. Rename the element.
+CPP_NAME_CONFLICT (warning): a.proto:18: enum value SEVERITY_ERROR without the prefix SEVERITY_ has the name of the common macro ERROR; the generated name is ERROR_. Rename the element.
+CPP_NAME_CONFLICT (warning): a.proto:21: enum fx.Level keeps the prefix LEVEL_ on every value, because LEVEL_1 without it is not a valid C++ name or equals another value's name. Rename the element.
+7 findings: 7 warnings

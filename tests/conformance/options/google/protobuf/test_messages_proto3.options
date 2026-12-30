@@ -1,0 +1,17 @@
+# SPDX-License-Identifier: Zlib
+#
+# Bounds of TestAllTypesProto3 for the conformance testee. Fields that
+# nanopb-mcpp cannot store (recursive messages, google.protobuf.Struct,
+# Value, ListValue and NullValue, whose types are recursive) are left out with
+# type:FT_IGNORE; the tests that use them are listed in failure_list_proto3.txt.
+protobuf_test_messages.proto3.*  max_size:64 max_count:64
+
+protobuf_test_messages.proto3.TestAllTypesProto3.recursive_message                type:FT_IGNORE
+protobuf_test_messages.proto3.TestAllTypesProto3.NestedMessage.corecursive        type:FT_IGNORE
+protobuf_test_messages.proto3.TestAllTypesProto3.optional_struct                  type:FT_IGNORE
+protobuf_test_messages.proto3.TestAllTypesProto3.optional_value                   type:FT_IGNORE
+protobuf_test_messages.proto3.TestAllTypesProto3.optional_null_value              type:FT_IGNORE
+protobuf_test_messages.proto3.TestAllTypesProto3.repeated_struct                  type:FT_IGNORE
+protobuf_test_messages.proto3.TestAllTypesProto3.repeated_value                   type:FT_IGNORE
+protobuf_test_messages.proto3.TestAllTypesProto3.repeated_list_value              type:FT_IGNORE
+protobuf_test_messages.proto3.TestAllTypesProto3.oneof_null_value                 type:FT_IGNORE

@@ -1,0 +1,25 @@
+# SPDX-License-Identifier: Zlib
+#
+# Version check for the source tree configuration. Before 1.0 a request is
+# compatible with the same minor version, from 1.0 with the same major one.
+set(PACKAGE_VERSION "0.1.0")
+if(PACKAGE_FIND_VERSION VERSION_GREATER PACKAGE_VERSION)
+  set(PACKAGE_VERSION_COMPATIBLE FALSE)
+elseif(PACKAGE_VERSION MATCHES "^0\\.")
+  string(REGEX MATCH "^[0-9]+\\.[0-9]+" _mine "${PACKAGE_VERSION}")
+  string(REGEX MATCH "^[0-9]+\\.[0-9]+" _theirs "${PACKAGE_FIND_VERSION}")
+  if(NOT PACKAGE_FIND_VERSION OR _mine STREQUAL _theirs)
+    set(PACKAGE_VERSION_COMPATIBLE TRUE)
+  else()
+    set(PACKAGE_VERSION_COMPATIBLE FALSE)
+  endif()
+else()
+  if(NOT PACKAGE_FIND_VERSION OR PACKAGE_FIND_VERSION_MAJOR STREQUAL "${PACKAGE_VERSION_MAJOR}")
+    set(PACKAGE_VERSION_COMPATIBLE TRUE)
+  else()
+    set(PACKAGE_VERSION_COMPATIBLE FALSE)
+  endif()
+endif()
+if(PACKAGE_FIND_VERSION STREQUAL PACKAGE_VERSION)
+  set(PACKAGE_VERSION_EXACT TRUE)
+endif()

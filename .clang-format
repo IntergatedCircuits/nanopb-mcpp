@@ -1,0 +1,70 @@
+BasedOnStyle: LLVM
+ColumnLimit: 100
+---
+Language: Cpp
+Standard: c++20
+IndentWidth: 4
+PPIndentWidth: 4
+ConstructorInitializerIndentWidth: 4
+ContinuationIndentWidth: 4
+IndentRequiresClause: true
+DerivePointerAlignment: false
+PointerAlignment: Left
+BreakBeforeBraces: Custom
+BraceWrapping:
+    AfterClass: true
+    AfterStruct: true
+    AfterUnion: true
+    AfterEnum: true
+    AfterFunction: true
+    AfterNamespace: true
+    AfterExternBlock: true
+    AfterCaseLabel: true
+    AfterControlStatement: Always
+    BeforeElse: true
+    BeforeCatch: true
+    BeforeLambdaBody: true
+    SplitEmptyFunction: false
+    SplitEmptyRecord: false
+    SplitEmptyNamespace: false
+PackConstructorInitializers: NextLineOnly
+AlwaysBreakTemplateDeclarations: Yes
+IncludeCategories:
+  - Regex:           '^<([a-z]+)>'
+    Priority:        0
+FixNamespaceComments: true
+AllowShortFunctionsOnASingleLine: Inline
+AllowShortLambdasOnASingleLine: Inline
+ShortNamespaceLines: 1
+InsertNewlineAtEOF: true
+KeepEmptyLinesAtEOF: true
+---
+Language: C
+BasedOnStyle: LLVM
+ColumnLimit: 100
+UseTab: ForContinuationAndIndentation
+IndentWidth: 8
+ContinuationIndentWidth: 8
+BreakBeforeBraces: Linux
+IndentCaseLabels: false
+AllowShortBlocksOnASingleLine: Never
+AllowShortCaseLabelsOnASingleLine: false
+AllowShortFunctionsOnASingleLine: None
+AllowShortIfStatementsOnASingleLine: Never
+AllowShortLoopsOnASingleLine: false
+AlignConsecutiveMacros: AcrossComments
+InsertBraces: true
+SpaceBeforeParens: ControlStatementsExceptControlMacros
+SortIncludes:
+  Enabled: false
+IfMacros:
+  - 'CHECKIF'
+WhitespaceSensitiveMacros:
+  - COND_CODE_0
+  - COND_CODE_1
+  - IF_DISABLED
+  - IF_ENABLED
+  - LISTIFY
+  - STRINGIFY
+  - Z_STRINGIFY
+InsertNewlineAtEOF: true

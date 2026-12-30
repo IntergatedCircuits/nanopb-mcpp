@@ -1,0 +1,36 @@
+# Behaviour and cross-validation: the behaviour suite with
+# its builds that must fail, and the round trips with nanopb C and the test
+# vectors of Google's Python protobuf.
+name: compat
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: compat-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  google-protobuf:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup-python-env
+        with:
+          extras: test
+      - uses: ./.github/actions/setup-cpp
+        with:
+          key: compat
+      - name: Build and test
+        run: |
+          cmake -S . -B build -G Ninja -DNANOPB_MCPP_BUILD_TESTS=ON \
+              -DNANOPB_MCPP_PYTHON="$(command -v python)"
+          cmake --build build -j 4
+          ctest --test-dir build -j 4 --output-on-failure -R "^(behaviour|interop)"

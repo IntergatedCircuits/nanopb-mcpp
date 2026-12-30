@@ -1,0 +1,4 @@
+# SPDX-License-Identifier: Zlib
+fx.intsize.v1.Sized           enum_intsize:IS_16
+fx.intsize.v1.Growing         enum_intsize:IS_32
+fx.intsize.v1.Holder.growing  max_count:3

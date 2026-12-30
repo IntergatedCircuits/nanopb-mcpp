@@ -1,0 +1,5 @@
+# SPDX-License-Identifier: Zlib
+diag.Pointer.name    type:FT_POINTER
+diag.Packed          packed_struct:true
+diag.Unions.choice   anonymous_oneof:true
+diag.Callback.sub    submsg_callback:true

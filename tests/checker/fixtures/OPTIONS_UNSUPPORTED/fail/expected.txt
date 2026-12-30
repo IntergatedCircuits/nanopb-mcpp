@@ -1,0 +1,8 @@
+OPTIONS_UNSUPPORTED: a.proto:6: message fx.A: option packed_struct:true is not supported: packed structures cannot hold the C++ storage types. Remove the option; see the options reference for the supported ones.
+OPTIONS_UNSUPPORTED: a.proto:7: field fx.A.name: option packed_struct:true is not supported: packed structures cannot hold the C++ storage types. Remove the option; see the options reference for the supported ones.
+OPTIONS_UNSUPPORTED: a.proto:7: field fx.A.name: option type:FT_POINTER is not supported: fields allocated on the heap are not supported. Remove the option; see the options reference for the supported ones.
+OPTIONS_UNSUPPORTED: a.proto:8: oneof fx.A.value: option anonymous_oneof:true is not supported: a oneof is always stored as a named union. Remove the option; see the options reference for the supported ones.
+OPTIONS_UNSUPPORTED: a.proto:8: oneof fx.A.value: option packed_struct:true is not supported: packed structures cannot hold the C++ storage types. Remove the option; see the options reference for the supported ones.
+OPTIONS_UNSUPPORTED: a.proto:9: field fx.A.number: option packed_struct:true is not supported: packed structures cannot hold the C++ storage types. Remove the option; see the options reference for the supported ones.
+OPTIONS_UNSUPPORTED: a.proto:10: field fx.A.flag: option packed_struct:true is not supported: packed structures cannot hold the C++ storage types. Remove the option; see the options reference for the supported ones.
+7 findings: 7 errors

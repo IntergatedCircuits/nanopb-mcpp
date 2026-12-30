@@ -1,0 +1,5 @@
+# SPDX-License-Identifier: Zlib
+#
+# Default bounds of the string and bytes wrappers for nanopb-mcpp.
+google.protobuf.StringValue.value  max_length:64
+google.protobuf.BytesValue.value   max_size:64

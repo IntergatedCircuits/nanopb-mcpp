@@ -1,0 +1,3 @@
+# SPDX-License-Identifier: Zlib
+fx.deprecated.v1.User.old_text  max_length:4
+fx.deprecated.v1.User.old_list  max_count:2

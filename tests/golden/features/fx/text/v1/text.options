@@ -1,0 +1,18 @@
+# SPDX-License-Identifier: Zlib
+fx.text.v1.Text.name         max_length:15
+fx.text.v1.Text.data         max_size:16
+fx.text.v1.Text.label        max_length:7
+fx.text.v1.Text.blob         max_size:5
+fx.text.v1.Text.tags         max_count:3 max_length:9
+fx.text.v1.Text.chunks       max_count:2 max_size:4
+fx.text.v1.Text.key          max_size:8 fixed_length:true
+fx.text.v1.Text.keys         max_count:2 max_size:4 fixed_length:true
+fx.text.v1.Text.choice_text  max_length:31
+fx.text.v1.Text.choice_data  max_size:32
+fx.text.v1.Text.choice_key   max_size:4 fixed_length:true
+fx.text.v1.Text.empty_bound  max_length:0
+fx.text.v1.Text.odd          max_size:5
+fx.text.v1.Text.choice_odd   max_size:3
+fx.text.v1.Chunked.parts       max_count:2 max_size:3
+fx.text.v1.Chunked.fixed_parts max_count:2 max_size:3 fixed_count:true
+fx.text.v1.Envelope.many       max_count:2

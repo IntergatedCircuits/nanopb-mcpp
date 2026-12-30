@@ -1,0 +1,23 @@
+// SPDX-License-Identifier: Zlib
+syntax = "proto3";
+
+package diag;
+
+message Pointer {
+  string name = 1;
+}
+
+message Packed {
+  int32 a = 1;
+}
+
+message Unions {
+  oneof choice {
+    int32 a = 1;
+    int32 b = 2;
+  }
+}
+
+message Callback {
+  Pointer sub = 1;
+}

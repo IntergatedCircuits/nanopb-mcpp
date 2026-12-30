@@ -1,0 +1,33 @@
+// SPDX-License-Identifier: Zlib
+syntax = "proto3";
+
+package fx.nesting.v1;
+
+message Outer {
+  message Middle {
+    message Inner {
+      message Deepest {
+        enum Level {
+          LEVEL_UNSPECIFIED = 0;
+          LEVEL_DEEP = 1;
+        }
+        uint32 value = 1;
+        Level level = 2;
+      }
+      Deepest deepest = 1;
+      repeated Deepest more = 2;
+    }
+    Inner inner = 1;
+  }
+  Middle middle = 1;
+  repeated Middle.Inner.Deepest deepest = 2;
+  Middle.Inner.Deepest.Level level = 3;
+  oneof which {
+    Middle.Inner inner = 4;
+    Middle.Inner.Deepest single = 5;
+  }
+}
+
+message Sibling {
+  Outer.Middle middle = 1;
+}

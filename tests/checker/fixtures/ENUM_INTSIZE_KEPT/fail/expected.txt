@@ -1,0 +1,3 @@
+ENUM_INTSIZE_KEPT: a.proto:6: enum_intsize of enum fx.Mode changes from IS_8 to IS_16. Keep enum_intsize; to widen an enum, add a new enum type with enum_intsize: IS_32 and a new field number.
+ENUM_SIZE_KEPT: a.proto:6: enum Mode grows from 1 to 2 bytes; the layout of every structure holding it changes. Add a new enum type with enum_intsize: IS_32 and a new field number.
+2 findings: 2 errors

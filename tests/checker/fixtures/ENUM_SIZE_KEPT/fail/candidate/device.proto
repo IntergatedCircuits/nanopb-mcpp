@@ -1,0 +1,15 @@
+// SPDX-License-Identifier: Zlib
+syntax = "proto3";
+
+package fx;
+
+// A device of the plant.
+message Device {
+  Kind kind = 1;
+}
+// Kind of a device.
+enum Kind {
+  KIND_UNSPECIFIED = 0;
+  KIND_PUMP = 1;
+  KIND_VALVE = 256;
+}

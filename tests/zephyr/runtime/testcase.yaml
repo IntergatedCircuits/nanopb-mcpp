@@ -1,0 +1,74 @@
+# The runtime, nanopb C interoperation and enum size suites, built for each
+# nanopb configuration that changes code paths. Twister
+# concatenates lists of `common` and of a test, so the platform lists are
+# given per test.
+common:
+  tags: nanopb_mcpp
+  min_ram: 32
+  timeout: 60
+tests:
+  nanopb_mcpp.runtime:
+    platform_allow: &platforms
+      - native_sim
+      - native_sim/native/64
+      - qemu_cortex_m3
+      - mps2/an521/cpu0
+      - qemu_x86
+      - qemu_riscv32
+    integration_platforms: *platforms
+  nanopb_mcpp.runtime.enum_int:
+    platform_allow: *platforms
+    integration_platforms: *platforms
+    extra_configs:
+      - CONFIG_NANOPB_MCPP_ENUM_SIZE_INT=y
+  nanopb_mcpp.runtime.order_aligned:
+    platform_allow: *platforms
+    integration_platforms: *platforms
+    extra_configs:
+      - CONFIG_NANOPB_MCPP_ORDER_ALIGNED=y
+  nanopb_mcpp.runtime.no_errmsg:
+    platform_allow: *platforms
+    integration_platforms: *platforms
+    extra_configs:
+      - CONFIG_NANOPB_NO_ERRMSG=y
+  nanopb_mcpp.runtime.buffer_only:
+    platform_allow: *platforms
+    integration_platforms: *platforms
+    extra_configs:
+      - CONFIG_NANOPB_BUFFER_ONLY=y
+  nanopb_mcpp.runtime.without_64bit:
+    platform_allow: *platforms
+    integration_platforms: *platforms
+    extra_configs:
+      - CONFIG_NANOPB_WITHOUT_64BIT=y
+  nanopb_mcpp.runtime.all_options:
+    platform_allow: *platforms
+    integration_platforms: *platforms
+    extra_configs:
+      - CONFIG_NANOPB_MCPP_ORDER_ALIGNED=y
+      - CONFIG_NANOPB_NO_ERRMSG=y
+      - CONFIG_NANOPB_BUFFER_ONLY=y
+      - CONFIG_NANOPB_WITHOUT_64BIT=y
+      - CONFIG_NANOPB_ENCODE_ARRAYS_UNPACKED=y
+      - CONFIG_NANOPB_VALIDATE_UTF8=y
+  # The default C library of the SDK is picolibc; newlib with the full C++
+  # library is the other supported combination.
+  nanopb_mcpp.runtime.newlib:
+    filter: TOOLCHAIN_HAS_NEWLIB == 1
+    extra_configs:
+      - CONFIG_NEWLIB_LIBC=y
+    platform_allow: &qemu
+      - qemu_cortex_m3
+      - mps2/an521/cpu0
+      - qemu_x86
+      - qemu_riscv32
+    integration_platforms: *qemu
+  # One real board per architecture, built only.
+  nanopb_mcpp.runtime.boards:
+    build_only: true
+    platform_allow: &boards
+      - nrf52840dk/nrf52840
+      - nrf5340dk/nrf5340/cpuapp
+      - hifive_unleashed/fu540/e51
+      - intel_adl_crb
+    integration_platforms: *boards

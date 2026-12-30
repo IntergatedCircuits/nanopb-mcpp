@@ -1,0 +1,2 @@
+OPTIONS_UNUSED (warning): a.options:3: pattern 'fx.A.nmae' matches no element; nanopb ignores the line. Correct the name in the pattern, or remove the line.
+1 findings: 1 warning

@@ -1,0 +1,24 @@
+// SPDX-License-Identifier: Zlib
+syntax = "proto3";
+
+package fx;
+
+message A {
+  int32 kind = 1;
+  int32 minimum = 2;
+  int32 number = 3;
+  oneof choice {
+    int32 restart = 4;
+    int32 nothing = 5;
+  }
+}
+
+enum Severity {
+  SEVERITY_UNSPECIFIED = 0;
+  SEVERITY_FAULT = 1;
+}
+
+enum Level {
+  LEVEL_UNSPECIFIED = 0;
+  LEVEL_LOW = 1;
+}

@@ -1,0 +1,17 @@
+// SPDX-License-Identifier: Zlib
+syntax = "proto3";
+
+package fx.user.v1;
+
+import "fx/base/v1/base.proto";
+
+// Types from another file and package.
+message Shape {
+  repeated fx.base.v1.Point points = 1;
+  fx.base.v1.Unit unit = 2;
+  oneof anchor {
+    fx.base.v1.Point center = 3;
+    fx.base.v1.Label label = 4;
+  }
+  fx.base.v1.Label caption = 5;
+}

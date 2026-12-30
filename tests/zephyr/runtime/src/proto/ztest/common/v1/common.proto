@@ -1,0 +1,17 @@
+// SPDX-License-Identifier: Zlib
+syntax = "proto3";
+
+package ztest.common.v1;
+
+// Level with enum_intsize IS_16 in common.options.
+enum Level {
+  LEVEL_UNSPECIFIED = 0;
+  LEVEL_LOW = 1;
+  LEVEL_HIGH = 2;
+}
+
+message Header {
+  uint32 sequence = 1;
+  Level level = 2;
+  string origin = 3;
+}

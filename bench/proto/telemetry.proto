@@ -1,0 +1,104 @@
+// SPDX-License-Identifier: Zlib
+//
+// A device telemetry interface: the "telemetry" message set of the
+// benchmark. Small messages of the kind an embedded device exchanges with a
+// host, with scalars, enums, strings, bytes, repeated fields, submessages,
+// a oneof and proto3 optional.
+syntax = "proto3";
+
+package telemetry.v1;
+
+enum Severity {
+  SEVERITY_UNSPECIFIED = 0;
+  SEVERITY_INFO = 1;
+  SEVERITY_WARNING = 2;
+  SEVERITY_ERROR = 3;
+}
+
+enum State {
+  STATE_UNSPECIFIED = 0;
+  STATE_IDLE = 1;
+  STATE_RUNNING = 2;
+  STATE_FAULT = 3;
+  STATE_SERVICE = 4;
+}
+
+message Empty {}
+
+message Ack {
+  uint32 request_id = 1;
+  Severity severity = 2;
+}
+
+message Battery {
+  uint32 millivolts = 1;
+  sint32 temperature_dc = 2;
+  uint32 percent = 3;
+  bool charging = 4;
+}
+
+message Measurement {
+  enum Quantity {
+    QUANTITY_UNSPECIFIED = 0;
+    QUANTITY_TEMPERATURE = 1;
+    QUANTITY_PRESSURE = 2;
+    QUANTITY_FLOW = 3;
+  }
+  Quantity quantity = 1;
+  float value = 2;
+  uint64 timestamp_ms = 3;
+  string unit = 4;
+}
+
+message MeasurementBatch {
+  repeated Measurement measurements = 1;
+}
+
+message StateChange {
+  repeated State states = 1;
+  uint32 since_s = 2;
+}
+
+message Version {
+  uint32 major = 1;
+  uint32 minor = 2;
+  uint32 patch = 3;
+  string label = 4;
+}
+
+message DeviceInfo {
+  string serial = 1;
+  string model = 2;
+  bytes uuid = 3;
+  Version firmware = 4;
+  Version hardware = 5;
+}
+
+message Event {
+  Severity severity = 1;
+  uint32 code = 2;
+  string text = 3;
+  optional uint32 detail = 4;
+}
+
+message EventLog {
+  repeated Event events = 1;
+  uint64 first_sequence = 2;
+}
+
+message Command {
+  uint32 request_id = 1;
+  oneof action {
+    Empty reboot = 2;
+    uint32 set_interval_ms = 3;
+    string set_name = 4;
+  }
+}
+
+message Status {
+  State state = 1;
+  Battery battery = 2;
+  repeated sint32 readings = 3;
+  fixed32 uptime_s = 4;
+  int64 counter = 5;
+}

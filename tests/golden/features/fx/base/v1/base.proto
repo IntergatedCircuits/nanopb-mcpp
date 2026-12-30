@@ -1,0 +1,18 @@
+// SPDX-License-Identifier: Zlib
+syntax = "proto3";
+
+package fx.base.v1;
+
+enum Unit {
+  UNIT_UNSPECIFIED = 0;
+  UNIT_MM = 1;
+}
+
+message Point {
+  sint32 x = 1;
+  sint32 y = 2;
+}
+
+message Label {
+  string text = 1;
+}

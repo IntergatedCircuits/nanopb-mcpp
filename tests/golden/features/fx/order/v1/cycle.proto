@@ -1,0 +1,23 @@
+// SPDX-License-Identifier: Zlib
+syntax = "proto3";
+
+package fx.order.v1;
+
+// Left uses a type nested in Right, and Right uses Left: no order of nested
+// structs exists, so the nested types are defined flat and aliased.
+message Left {
+  Right.Inner inner = 1;
+  Right.Mode mode = 2;
+}
+
+message Right {
+  enum Mode {
+    MODE_UNSPECIFIED = 0;
+    MODE_FAST = 1;
+  }
+  message Inner {
+    sint32 value = 1;
+  }
+  Left left = 1;
+  Inner own = 2;
+}

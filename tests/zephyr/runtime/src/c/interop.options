@@ -1,0 +1,9 @@
+# SPDX-License-Identifier: Zlib
+interop.Item.label               max_length:7
+interop.Record.name              max_length:11
+interop.Record.blob              max_size:6
+interop.Record.items             max_count:3
+interop.Record.text              max_length:11
+interop.Record.kinds             max_count:4
+interop.Record.labels            max_count:2
+interop.Record.LabelsEntry.value max_length:5

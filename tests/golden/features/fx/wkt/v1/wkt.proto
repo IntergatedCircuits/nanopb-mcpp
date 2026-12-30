@@ -1,0 +1,22 @@
+// SPDX-License-Identifier: Zlib
+syntax = "proto3";
+
+package fx.wkt.v1;
+
+import "google/protobuf/any.proto";
+import "google/protobuf/duration.proto";
+import "google/protobuf/empty.proto";
+import "google/protobuf/field_mask.proto";
+import "google/protobuf/timestamp.proto";
+import "google/protobuf/wrappers.proto";
+
+message Event {
+  google.protobuf.Timestamp at = 1;
+  google.protobuf.Duration lasted = 2;
+  google.protobuf.Empty nothing = 3;
+  google.protobuf.FieldMask mask = 4;
+  google.protobuf.Any detail = 5;
+  google.protobuf.UInt32Value count = 6;
+  google.protobuf.StringValue note = 7;
+  google.protobuf.BoolValue flag = 8;
+}
