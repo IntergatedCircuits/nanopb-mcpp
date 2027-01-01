@@ -10,6 +10,8 @@ Every change of the generated code needs an entry, under **Generated code**.
 
 ## [Unreleased]
 
+## [0.1.0rc1] - 2027-01-01
+
 ### Added
 
 - Code generator `protoc-gen-nanopb_mcpp`: C++20 structs over nanopb's static

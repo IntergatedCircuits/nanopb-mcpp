@@ -34,7 +34,7 @@
 #define NANOPB_MCPP_VERSION_PATCH 0
 // NOLINTEND(cppcoreguidelines-macro-to-enum,modernize-macro-to-enum)
 /** \brief Version of the runtime as a string. */
-#define NANOPB_MCPP_VERSION_STRING "0.1.0"
+#define NANOPB_MCPP_VERSION_STRING "0.1.0rc1"
 
 #if !defined(PB_PROTO_HEADER_VERSION) || PB_PROTO_HEADER_VERSION != 40
 #error "nanopb_mcpp needs a pb.h with PB_PROTO_HEADER_VERSION 40 (nanopb 0.4.8 to 1.0)"

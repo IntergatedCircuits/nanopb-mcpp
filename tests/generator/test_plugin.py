@@ -295,15 +295,17 @@ def test_shipped_options_exist() -> None:
 def test_versions_agree() -> None:
     """The version is the same in the package, the runtime and the CMake files."""
     v = nanopb_mcpp.__version__
-    major, minor, patch = v.split(".")[:3]
+    # CMake versions are numeric, without a pre-release part (0.1.0rc1)
+    base = re.match(r"\d+\.\d+\.\d+", v)[0]
+    major, minor, patch = base.split(".")
     config = (REPO / "include" / "nanopb_mcpp" / "config.hpp").read_text()
     assert f"#define NANOPB_MCPP_VERSION_MAJOR {major}" in config
     assert f"#define NANOPB_MCPP_VERSION_MINOR {minor}" in config
     assert f"#define NANOPB_MCPP_VERSION_PATCH {patch}" in config
     assert f'#define NANOPB_MCPP_VERSION_STRING "{v}"' in config
-    assert f"VERSION {v}" in (REPO / "CMakeLists.txt").read_text()
+    assert f"VERSION {base} " in (REPO / "CMakeLists.txt").read_text()
     assert (
-        f'set(PACKAGE_VERSION "{v}")'
+        f'set(PACKAGE_VERSION "{base}")'
         in (REPO / "cmake" / "nanopb_mcpp-config-version.cmake").read_text()
     )
 
