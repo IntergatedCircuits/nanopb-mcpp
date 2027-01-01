@@ -1,0 +1,1186 @@
+<!doctype html>
+<html class="no-js" lang="en" data-content_root="./">
+  <head><meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="color-scheme" content="light dark"><meta name="viewport" content="width=device-width, initial-scale=1" />
+<link rel="index" title="Index" href="genindex.html"><link rel="search" title="Search" href="search.html"><link rel="prev" title="Compatibility policy" href="reference/compatibility.html">
+
+    <!-- Generated with Sphinx 9.2.0 and Furo 2025.12.19 -->
+        <title>Performance - nanopb-mcpp 0.1.0</title>
+      <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=d111a655" />
+    <link rel="stylesheet" type="text/css" href="_static/styles/furo.css?v=7bdb33bb" />
+    <link rel="stylesheet" type="text/css" href="_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="_static/styles/furo-extensions.css?v=8dab3a3b" />
+    
+    
+
+
+<style>
+  body {
+    --color-code-background: #f2f2f2;
+  --color-code-foreground: #1e1e1e;
+  
+  }
+  @media not print {
+    body[data-theme="dark"] {
+      --color-code-background: #202020;
+  --color-code-foreground: #d0d0d0;
+  
+    }
+    @media (prefers-color-scheme: dark) {
+      body:not([data-theme="light"]) {
+        --color-code-background: #202020;
+  --color-code-foreground: #d0d0d0;
+  
+      }
+    }
+  }
+</style></head>
+  <body>
+    
+    <script>
+      document.body.dataset.theme = localStorage.getItem("theme") || "auto";
+    </script>
+    
+
+<svg xmlns="http://www.w3.org/2000/svg" style="display: none;">
+  <symbol id="svg-toc" viewBox="0 0 24 24">
+    <title>Contents</title>
+    <svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 1024 1024">
+      <path d="M408 442h480c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8H408c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8zm-8 204c0 4.4 3.6 8 8 8h480c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8H408c-4.4 0-8 3.6-8 8v56zm504-486H120c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8h784c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8zm0 632H120c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8h784c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8zM115.4 518.9L271.7 642c5.8 4.6 14.4.5 14.4-6.9V388.9c0-7.4-8.5-11.5-14.4-6.9L115.4 505.1a8.74 8.74 0 0 0 0 13.8z"/>
+    </svg>
+  </symbol>
+  <symbol id="svg-menu" viewBox="0 0 24 24">
+    <title>Menu</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather-menu">
+      <line x1="3" y1="12" x2="21" y2="12"></line>
+      <line x1="3" y1="6" x2="21" y2="6"></line>
+      <line x1="3" y1="18" x2="21" y2="18"></line>
+    </svg>
+  </symbol>
+  <symbol id="svg-arrow-right" viewBox="0 0 24 24">
+    <title>Expand</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather-chevron-right">
+      <polyline points="9 18 15 12 9 6"></polyline>
+    </svg>
+  </symbol>
+  <symbol id="svg-sun" viewBox="0 0 24 24">
+    <title>Light mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="feather-sun">
+      <circle cx="12" cy="12" r="5"></circle>
+      <line x1="12" y1="1" x2="12" y2="3"></line>
+      <line x1="12" y1="21" x2="12" y2="23"></line>
+      <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+      <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+      <line x1="1" y1="12" x2="3" y2="12"></line>
+      <line x1="21" y1="12" x2="23" y2="12"></line>
+      <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+      <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+    </svg>
+  </symbol>
+  <symbol id="svg-moon" viewBox="0 0 24 24">
+    <title>Dark mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="icon-tabler-moon">
+      <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+      <path d="M12 3c.132 0 .263 0 .393 0a7.5 7.5 0 0 0 7.92 12.446a9 9 0 1 1 -8.313 -12.454z" />
+    </svg>
+  </symbol>
+  <symbol id="svg-sun-with-moon" viewBox="0 0 24 24">
+    <title>Auto light/dark, in light mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round"
+      class="icon-custom-derived-from-feather-sun-and-tabler-moon">
+      <path style="opacity: 50%" d="M 5.411 14.504 C 5.471 14.504 5.532 14.504 5.591 14.504 C 3.639 16.319 4.383 19.569 6.931 20.352 C 7.693 20.586 8.512 20.551 9.25 20.252 C 8.023 23.207 4.056 23.725 2.11 21.184 C 0.166 18.642 1.702 14.949 4.874 14.536 C 5.051 14.512 5.231 14.5 5.411 14.5 L 5.411 14.504 Z"/>
+      <line x1="14.5" y1="3.25" x2="14.5" y2="1.25"/>
+      <line x1="14.5" y1="15.85" x2="14.5" y2="17.85"/>
+      <line x1="10.044" y1="5.094" x2="8.63" y2="3.68"/>
+      <line x1="19" y1="14.05" x2="20.414" y2="15.464"/>
+      <line x1="8.2" y1="9.55" x2="6.2" y2="9.55"/>
+      <line x1="20.8" y1="9.55" x2="22.8" y2="9.55"/>
+      <line x1="10.044" y1="14.006" x2="8.63" y2="15.42"/>
+      <line x1="19" y1="5.05" x2="20.414" y2="3.636"/>
+      <circle cx="14.5" cy="9.55" r="3.6"/>
+    </svg>
+  </symbol>
+  <symbol id="svg-moon-with-sun" viewBox="0 0 24 24">
+    <title>Auto light/dark, in dark mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round"
+      class="icon-custom-derived-from-feather-sun-and-tabler-moon">
+      <path d="M 8.282 7.007 C 8.385 7.007 8.494 7.007 8.595 7.007 C 5.18 10.184 6.481 15.869 10.942 17.24 C 12.275 17.648 13.706 17.589 15 17.066 C 12.851 22.236 5.91 23.143 2.505 18.696 C -0.897 14.249 1.791 7.786 7.342 7.063 C 7.652 7.021 7.965 7 8.282 7 L 8.282 7.007 Z"/>
+      <line style="opacity: 50%" x1="18" y1="3.705" x2="18" y2="2.5"/>
+      <line style="opacity: 50%" x1="18" y1="11.295" x2="18" y2="12.5"/>
+      <line style="opacity: 50%" x1="15.316" y1="4.816" x2="14.464" y2="3.964"/>
+      <line style="opacity: 50%" x1="20.711" y1="10.212" x2="21.563" y2="11.063"/>
+      <line style="opacity: 50%" x1="14.205" y1="7.5" x2="13.001" y2="7.5"/>
+      <line style="opacity: 50%" x1="21.795" y1="7.5" x2="23" y2="7.5"/>
+      <line style="opacity: 50%" x1="15.316" y1="10.184" x2="14.464" y2="11.036"/>
+      <line style="opacity: 50%" x1="20.711" y1="4.789" x2="21.563" y2="3.937"/>
+      <circle style="opacity: 50%" cx="18" cy="7.5" r="2.169"/>
+    </svg>
+  </symbol>
+  <symbol id="svg-pencil" viewBox="0 0 24 24">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="icon-tabler-pencil-code">
+      <path d="M4 20h4l10.5 -10.5a2.828 2.828 0 1 0 -4 -4l-10.5 10.5v4" />
+      <path d="M13.5 6.5l4 4" />
+      <path d="M20 21l2 -2l-2 -2" />
+      <path d="M17 17l-2 2l2 2" />
+    </svg>
+  </symbol>
+  <symbol id="svg-eye" viewBox="0 0 24 24">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="icon-tabler-eye-code">
+      <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+      <path d="M10 12a2 2 0 1 0 4 0a2 2 0 0 0 -4 0" />
+      <path
+        d="M11.11 17.958c-3.209 -.307 -5.91 -2.293 -8.11 -5.958c2.4 -4 5.4 -6 9 -6c3.6 0 6.6 2 9 6c-.21 .352 -.427 .688 -.647 1.008" />
+      <path d="M20 21l2 -2l-2 -2" />
+      <path d="M17 17l-2 2l2 2" />
+    </svg>
+  </symbol>
+</svg>
+
+<input type="checkbox" class="sidebar-toggle" name="__navigation" id="__navigation" aria-label="Toggle site navigation sidebar">
+<input type="checkbox" class="sidebar-toggle" name="__toc" id="__toc" aria-label="Toggle table of contents sidebar">
+<label class="overlay sidebar-overlay" for="__navigation"></label>
+<label class="overlay toc-overlay" for="__toc"></label>
+
+<a class="skip-to-content muted-link" href="#furo-main-content">Skip to content</a>
+
+
+
+<div class="page">
+  <header class="mobile-header">
+    <div class="header-left">
+      <label class="nav-overlay-icon" for="__navigation">
+        <span class="icon"><svg><use href="#svg-menu"></use></svg></span>
+      </label>
+    </div>
+    <div class="header-center">
+      <a href="index.html"><div class="brand">nanopb-mcpp 0.1.0</div></a>
+    </div>
+    <div class="header-right">
+      <div class="theme-toggle-container theme-toggle-header">
+        <button class="theme-toggle" aria-label="Toggle Light / Dark / Auto color theme">
+          <svg class="theme-icon-when-auto-light"><use href="#svg-sun-with-moon"></use></svg>
+          <svg class="theme-icon-when-auto-dark"><use href="#svg-moon-with-sun"></use></svg>
+          <svg class="theme-icon-when-dark"><use href="#svg-moon"></use></svg>
+          <svg class="theme-icon-when-light"><use href="#svg-sun"></use></svg>
+        </button>
+      </div>
+      <label class="toc-overlay-icon toc-header-icon" for="__toc">
+        <span class="icon"><svg><use href="#svg-toc"></use></svg></span>
+      </label>
+    </div>
+  </header>
+  <aside class="sidebar-drawer">
+    <div class="sidebar-container">
+      
+      <div class="sidebar-sticky"><a class="sidebar-brand" href="index.html">
+  
+  <span class="sidebar-brand-text">nanopb-mcpp 0.1.0</span>
+  
+</a><form class="sidebar-search-container" method="get" action="search.html" role="search">
+  <input class="sidebar-search" placeholder="Search" name="q" aria-label="Search">
+  <input type="hidden" name="check_keywords" value="yes">
+  <input type="hidden" name="area" value="default">
+</form>
+<div id="searchbox"></div><div class="sidebar-scroll"><div class="sidebar-tree">
+  <p class="caption" role="heading"><span class="caption-text">Getting started</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="getting-started/cmake.html">Getting started with CMake</a></li>
+<li class="toctree-l1"><a class="reference internal" href="getting-started/zephyr.html">Getting started with Zephyr</a></li>
+<li class="toctree-l1"><a class="reference internal" href="getting-started/protoc.html">Getting started with plain protoc</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Concepts</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="concepts/index.html">Concepts</a></li>
+<li class="toctree-l1"><a class="reference internal" href="concepts/backend.html">nanopb as the backend</a></li>
+<li class="toctree-l1"><a class="reference internal" href="concepts/bounds.html">Bounds</a></li>
+<li class="toctree-l1"><a class="reference internal" href="concepts/descriptors.html">Descriptors</a></li>
+<li class="toctree-l1"><a class="reference internal" href="concepts/member-layout.html">Member layout</a></li>
+<li class="toctree-l1"><a class="reference internal" href="concepts/static-storage.html">Static storage, and why there is no heap</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Guides</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="guides/enum-size.html">Enum size guide</a></li>
+<li class="toctree-l1"><a class="reference internal" href="guides/limitations.html">Limitations and FAQ</a></li>
+<li class="toctree-l1"><a class="reference internal" href="guides/migrating-from-embeddedproto.html">Migrating from EmbeddedProto</a></li>
+<li class="toctree-l1"><a class="reference internal" href="guides/migrating-from-nanopb-c.html">Migrating from nanopb C</a></li>
+<li class="toctree-l1"><a class="reference internal" href="guides/migrating-from-protobuf.html">Migrating from Google’s protobuf C++</a></li>
+<li class="toctree-l1"><a class="reference internal" href="guides/mixed-projects.html">Mixed projects: nanopb C and nanopb-mcpp</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Zephyr</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="zephyr/index.html">Zephyr guide</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Rule checker</span></p>
+<ul>
+<li class="toctree-l1 has-children"><a class="reference internal" href="checker/index.html">Rule checker</a><input aria-label="Toggle navigation of Rule checker" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2 has-children"><a class="reference internal" href="checker/rules/index.html">Rule catalogue</a><input aria-label="Toggle navigation of Rule catalogue" class="toctree-checkbox" id="toctree-checkbox-2" name="toctree-checkbox-2" role="switch" type="checkbox"/><label for="toctree-checkbox-2"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l3"><a class="reference internal" href="checker/rules/proto3-only.html">PROTO3_ONLY</a></li>
+<li class="toctree-l3"><a class="reference internal" href="checker/rules/bounded.html">BOUNDED</a></li>
+<li class="toctree-l3"><a class="reference internal" href="checker/rules/max-size.html">MAX_SIZE</a></li>
+<li class="toctree-l3"><a class="reference internal" href="checker/rules/c-name-unique.html">C_NAME_UNIQUE</a></li>
+<li class="toctree-l3"><a class="reference internal" href="checker/rules/cpp-name-conflict.html">CPP_NAME_CONFLICT</a></li>
+<li class="toctree-l3"><a class="reference internal" href="checker/rules/enum-no-negative.html">ENUM_NO_NEGATIVE</a></li>
+<li class="toctree-l3"><a class="reference internal" href="checker/rules/enum-intsize-fits.html">ENUM_INTSIZE_FITS</a></li>
+<li class="toctree-l3"><a class="reference internal" href="checker/rules/options-unused.html">OPTIONS_UNUSED</a></li>
+<li class="toctree-l3"><a class="reference internal" href="checker/rules/options-unsupported.html">OPTIONS_UNSUPPORTED</a></li>
+<li class="toctree-l3"><a class="reference internal" href="checker/rules/unused-type.html">UNUSED_TYPE</a></li>
+<li class="toctree-l3"><a class="reference internal" href="checker/rules/style-enum-value-prefix.html">STYLE_ENUM_VALUE_PREFIX</a></li>
+<li class="toctree-l3"><a class="reference internal" href="checker/rules/style-enum-zero-value.html">STYLE_ENUM_ZERO_VALUE</a></li>
+<li class="toctree-l3"><a class="reference internal" href="checker/rules/style-file-layout.html">STYLE_FILE_LAYOUT</a></li>
+<li class="toctree-l3"><a class="reference internal" href="checker/rules/suppression-reason.html">SUPPRESSION_REASON</a></li>
+<li class="toctree-l3"><a class="reference internal" href="checker/rules/field-number-kept.html">FIELD_NUMBER_KEPT</a></li>
+<li class="toctree-l3"><a class="reference internal" href="checker/rules/field-type-kept.html">FIELD_TYPE_KEPT</a></li>
+<li class="toctree-l3"><a class="reference internal" href="checker/rules/field-cardinality-kept.html">FIELD_CARDINALITY_KEPT</a></li>
+<li class="toctree-l3"><a class="reference internal" href="checker/rules/enum-value-kept.html">ENUM_VALUE_KEPT</a></li>
+<li class="toctree-l3"><a class="reference internal" href="checker/rules/bounds-kept.html">BOUNDS_KEPT</a></li>
+<li class="toctree-l3"><a class="reference internal" href="checker/rules/enum-size-kept.html">ENUM_SIZE_KEPT</a></li>
+<li class="toctree-l3"><a class="reference internal" href="checker/rules/enum-intsize-kept.html">ENUM_INTSIZE_KEPT</a></li>
+<li class="toctree-l3"><a class="reference internal" href="checker/rules/int-size-kept.html">INT_SIZE_KEPT</a></li>
+<li class="toctree-l3"><a class="reference internal" href="checker/rules/max-size-growth.html">MAX_SIZE_GROWTH</a></li>
+<li class="toctree-l3"><a class="reference internal" href="checker/rules/name-kept.html">NAME_KEPT</a></li>
+<li class="toctree-l3"><a class="reference internal" href="checker/rules/file-kept.html">FILE_KEPT</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="checker/ci.html">CI integration</a></li>
+<li class="toctree-l1"><a class="reference internal" href="checker/configuration.html">Configuration</a></li>
+<li class="toctree-l1"><a class="reference internal" href="checker/plugins.html">Rules of your own</a></li>
+<li class="toctree-l1"><a class="reference internal" href="checker/usage.html">Usage</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Reference</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="reference/generated-api.html">Generated API reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="reference/options.html">Options reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="reference/cmake.html">CMake reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="reference/runtime-api.html">Runtime API</a></li>
+<li class="toctree-l1"><a class="reference internal" href="reference/compatibility.html">Compatibility policy</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Project</span></p>
+<ul class="current">
+<li class="toctree-l1 current current-page"><a class="current reference internal" href="#">Performance</a></li>
+</ul>
+
+</div>
+</div>
+
+      </div>
+      
+    </div>
+  </aside>
+  <div class="main">
+    <div class="content">
+      <div class="article-container">
+        <a href="#" class="back-to-top muted-link">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+            <path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8v12z"></path>
+          </svg>
+          <span>Back to top</span>
+        </a>
+        <div class="content-icon-container">
+          <div class="view-this-page">
+  <a class="muted-link" href="https://github.com/IntergatedCircuits/nanopb-mcpp/blob/main/docs/performance.rst?plain=true" title="View this page">
+    <svg><use href="#svg-eye"></use></svg>
+    <span class="visually-hidden">View this page</span>
+  </a>
+</div><div class="edit-this-page">
+  <a class="muted-link" href="https://github.com/IntergatedCircuits/nanopb-mcpp/edit/main/docs/performance.rst" rel="edit" title="Edit this page">
+    <svg><use href="#svg-pencil"></use></svg>
+    <span class="visually-hidden">Edit this page</span>
+  </a>
+</div><div class="theme-toggle-container theme-toggle-content">
+            <button class="theme-toggle" aria-label="Toggle Light / Dark / Auto color theme">
+              <svg class="theme-icon-when-auto-light"><use href="#svg-sun-with-moon"></use></svg>
+              <svg class="theme-icon-when-auto-dark"><use href="#svg-moon-with-sun"></use></svg>
+              <svg class="theme-icon-when-dark"><use href="#svg-moon"></use></svg>
+              <svg class="theme-icon-when-light"><use href="#svg-sun"></use></svg>
+            </button>
+          </div>
+          <label class="toc-overlay-icon toc-content-icon" for="__toc">
+            <span class="icon"><svg><use href="#svg-toc"></use></svg></span>
+          </label>
+        </div>
+        <article role="main" id="furo-main-content">
+          <section id="performance">
+<h1>Performance<a class="headerlink" href="#performance" title="Link to this heading">¶</a></h1>
+<p>nanopb-mcpp encodes and decodes with nanopb’s runtime, so its cost is
+nanopb’s cost plus what the C++ layer adds: the struct layout, the inline
+templates and the shared runtime functions. The benchmark in <code class="docutils literal notranslate"><span class="pre">bench/</span></code>
+measures that difference on a microcontroller, against nanopb C built from
+the same schema, and CI enforces budgets on it.</p>
+<section id="method">
+<h2>Method<a class="headerlink" href="#method" title="Link to this heading">¶</a></h2>
+<ul class="simple">
+<li><p><strong>Target</strong>: Arm Cortex-M33 (<code class="docutils literal notranslate"><span class="pre">-mcpu=cortex-m33</span> <span class="pre">-mfloat-abi=hard</span></code>), Zephyr
+SDK GCC 14.3 with picolibc, <code class="docutils literal notranslate"><span class="pre">-Os</span> <span class="pre">-ffunction-sections</span> <span class="pre">-fdata-sections</span></code>,
+linked with <code class="docutils literal notranslate"><span class="pre">--gc-sections</span></code>. C++ with <code class="docutils literal notranslate"><span class="pre">-std=c++20</span> <span class="pre">-fno-exceptions</span>
+<span class="pre">-fno-rtti</span></code>.</p></li>
+<li><p><strong>Run</strong>: QEMU <code class="docutils literal notranslate"><span class="pre">mps2-an505</span></code> with <code class="docutils literal notranslate"><span class="pre">-icount</span> <span class="pre">shift=0</span></code>, which advances the
+clock by one tick per instruction, so instruction counts are exact and
+reproducible. They are instructions, not cycles: flash wait states and
+pipeline effects are not modelled.</p></li>
+<li><p><strong>Libraries</strong>: nanopb C (the reference) and three variants of
+nanopb-mcpp: <code class="docutils literal notranslate"><span class="pre">mcpp</span></code> with the defaults (<code class="docutils literal notranslate"><span class="pre">enum_size=nanopb</span></code>,
+<code class="docutils literal notranslate"><span class="pre">order=declared</span></code>), <code class="docutils literal notranslate"><span class="pre">mcpp_int_enums</span></code> with <code class="docutils literal notranslate"><span class="pre">enum_size=int</span></code> and
+<code class="docutils literal notranslate"><span class="pre">mcpp_aligned</span></code> with <code class="docutils literal notranslate"><span class="pre">order=aligned</span></code>. Both generators use the same nanopb checkout. EmbeddedProto can be added
+with <code class="docutils literal notranslate"><span class="pre">--with-embeddedproto</span></code>; it is fetched at run time and never
+committed, as it is under GPLv3.</p></li>
+<li><p><strong>Message sets</strong>: <code class="docutils literal notranslate"><span class="pre">telemetry</span></code>, 12 hand-written messages of a device
+interface (<code class="docutils literal notranslate"><span class="pre">bench/proto/telemetry.proto</span></code>), and <code class="docutils literal notranslate"><span class="pre">synthetic</span></code>, 30
+generated messages with a fixed seed (<code class="docutils literal notranslate"><span class="pre">bench/gen_synthetic.py</span></code>), the set
+of the evaluation that preceded the project.</p></li>
+<li><p><strong>Vectors</strong>: each message is filled by Google’s Python protobuf within the
+bounds and serialized. The harness decodes the vector, encodes the message
+again and compares the bytes.</p></li>
+<li><p><strong>Flash</strong>: the image’s flash minus that of an image with the same harness
+and vectors and no library, so it holds the runtime, the generated code
+and tables, and the call sites. Fixed and per-message costs are a
+least-squares fit over images with 1 to all messages.</p></li>
+<li><p><strong>RAM</strong>: the static message objects of all messages.</p></li>
+<li><p><strong>Stack</strong>: the deepest stack of one decode or encode call, measured with a
+painted window below the caller’s stack pointer.</p></li>
+</ul>
+</section>
+<section id="running-it">
+<h2>Running it<a class="headerlink" href="#running-it" title="Link to this heading">¶</a></h2>
+<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>python<span class="w"> </span>bench/run_bench.py<span class="w"> </span>--build<span class="w"> </span>build/bench<span class="w"> </span><span class="se">\</span>
+<span class="w">    </span>--nanopb<span class="w"> </span>/path/to/nanopb<span class="w"> </span><span class="se">\</span>
+<span class="w">    </span>--toolchain<span class="w"> </span>~/zephyr-sdk-1.0.1/gnu/arm-zephyr-eabi/bin/arm-zephyr-eabi-
+python<span class="w"> </span>bench/summarize.py<span class="w"> </span>build/bench/results<span class="w">            </span><span class="c1"># Markdown tables</span>
+python<span class="w"> </span>bench/check_budgets.py<span class="w"> </span>build/bench/results<span class="w">        </span><span class="c1"># exit 1 on a violation</span>
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">--runtime-include</span></code> and <code class="docutils literal notranslate"><span class="pre">--runtime-source</span></code> build the nanopb-mcpp
+variants with another runtime, to compare a change of the runtime before
+committing it.</p>
+</section>
+<section id="budgets">
+<h2>Budgets<a class="headerlink" href="#budgets" title="Link to this heading">¶</a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">bench/check_budgets.py</span></code> checks each message set against nanopb C:</p>
+<ul class="simple">
+<li><p><strong>Flash</strong>: the library’s flash with all messages and its per-message
+cost at most 5 % above nanopb C’s.</p></li>
+<li><p><strong>Instructions</strong>: per message, decoding and encoding each at most 5 %
+above nanopb C, or at most 32 instructions above for the smallest
+messages (an empty message takes 141 instructions to decode, so 5 % would
+be less than the cost of one function call); the sum over all messages at
+most 5 % above.</p></li>
+<li><p><strong>RAM</strong>: with the default generator parameters at most 5 % above nanopb
+C’s. The RAM of <code class="docutils literal notranslate"><span class="pre">enum_size=int</span></code> depends on how many enum fields a
+schema has, and is reported but not budgeted.</p></li>
+<li><p>Every round trip reproduces the vector.</p></li>
+</ul>
+<p>The benchmark workflow runs on pull requests and on <code class="docutils literal notranslate"><span class="pre">main</span></code>, fails when a
+budget is exceeded, and publishes the results of <code class="docutils literal notranslate"><span class="pre">main</span></code> with this
+documentation.</p>
+</section>
+<section id="latest-results-of-main">
+<h2>Latest results of <code class="docutils literal notranslate"><span class="pre">main</span></code><a class="headerlink" href="#latest-results-of-main" title="Link to this heading">¶</a></h2>
+<div class="table-wrapper docutils container" id="id1">
+<table class="docutils align-default" id="id1">
+<caption><span class="caption-text">telemetry: flash of the library (bytes, Cortex-M33, -Os)</span><a class="headerlink" href="#id1" title="Link to this table">¶</a></caption>
+<thead>
+<tr class="row-odd"><th class="head"><p>Library</p></th>
+<th class="head"><p>1 msg</p></th>
+<th class="head"><p>6 msg</p></th>
+<th class="head"><p>12 msg</p></th>
+<th class="head"><p>Fixed (fit)</p></th>
+<th class="head"><p>Per message (fit)</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>nanopb C</p></td>
+<td><p>6920</p></td>
+<td><p>7456</p></td>
+<td><p>8248</p></td>
+<td><p>6774</p></td>
+<td><p>121.1</p></td>
+</tr>
+<tr class="row-odd"><td><p>nanopb-mcpp (enum_size=nanopb, order=declared)</p></td>
+<td><p>7181</p></td>
+<td><p>7713</p></td>
+<td><p>8501</p></td>
+<td><p>7036</p></td>
+<td><p>120.4</p></td>
+</tr>
+<tr class="row-even"><td><p>nanopb-mcpp, enum_size=int</p></td>
+<td><p>7181</p></td>
+<td><p>7713</p></td>
+<td><p>8501</p></td>
+<td><p>7036</p></td>
+<td><p>120.4</p></td>
+</tr>
+<tr class="row-odd"><td><p>nanopb-mcpp, order=aligned</p></td>
+<td><p>7181</p></td>
+<td><p>7713</p></td>
+<td><p>8501</p></td>
+<td><p>7036</p></td>
+<td><p>120.4</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="table-wrapper docutils container" id="id2">
+<table class="docutils align-default" id="id2">
+<caption><span class="caption-text">telemetry: RAM of the 12 message objects (bytes)</span><a class="headerlink" href="#id2" title="Link to this table">¶</a></caption>
+<thead>
+<tr class="row-odd"><th class="head"><p>Library</p></th>
+<th class="head"><p>RAM</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>nanopb C</p></td>
+<td><p>737</p></td>
+</tr>
+<tr class="row-odd"><td><p>nanopb-mcpp (enum_size=nanopb, order=declared)</p></td>
+<td><p>741</p></td>
+</tr>
+<tr class="row-even"><td><p>nanopb-mcpp, enum_size=int</p></td>
+<td><p>761</p></td>
+</tr>
+<tr class="row-odd"><td><p>nanopb-mcpp, order=aligned</p></td>
+<td><p>741</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="table-wrapper docutils container" id="id3">
+<table class="docutils align-default" id="id3">
+<caption><span class="caption-text">telemetry: per message (sizeof / decode instructions / encode instructions / decode stack / encode stack)</span><a class="headerlink" href="#id3" title="Link to this table">¶</a></caption>
+<thead>
+<tr class="row-odd"><th class="head"><p>Message</p></th>
+<th class="head"><p>Vector</p></th>
+<th class="head"><p>nanopb C</p></th>
+<th class="head"><p>nanopb-mcpp (enum_size=nanopb, order=declared)</p></th>
+<th class="head"><p>nanopb-mcpp, enum_size=int</p></th>
+<th class="head"><p>nanopb-mcpp, order=aligned</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Battery</p></td>
+<td><p>13</p></td>
+<td><p>16 / 2372 / 1548 / 284 / 216</p></td>
+<td><p>16 / 1843 / 1569 / 304 / 248</p></td>
+<td><p>16 / 1843 / 1569 / 304 / 248</p></td>
+<td><p>16 / 1843 / 1569 / 304 / 248</p></td>
+</tr>
+<tr class="row-odd"><td><p>Ack</p></td>
+<td><p>7</p></td>
+<td><p>8 / 1253 / 841 / 284 / 216</p></td>
+<td><p>8 / 1008 / 862 / 288 / 248</p></td>
+<td><p>8 / 1007 / 863 / 288 / 248</p></td>
+<td><p>8 / 1008 / 862 / 288 / 248</p></td>
+</tr>
+<tr class="row-even"><td><p>StateChange</p></td>
+<td><p>11</p></td>
+<td><p>12 / 1737 / 1413 / 344 / 256</p></td>
+<td><p>12 / 1517 / 1434 / 368 / 288</p></td>
+<td><p>32 / 1519 / 1442 / 368 / 288</p></td>
+<td><p>12 / 1517 / 1434 / 368 / 288</p></td>
+</tr>
+<tr class="row-odd"><td><p>Measurement</p></td>
+<td><p>15</p></td>
+<td><p>24 / 2158 / 1560 / 284 / 216</p></td>
+<td><p>24 / 1632 / 1579 / 288 / 248</p></td>
+<td><p>24 / 1631 / 1580 / 288 / 248</p></td>
+<td><p>24 / 1632 / 1577 / 288 / 248</p></td>
+</tr>
+<tr class="row-even"><td><p>MeasurementBatch</p></td>
+<td><p>71</p></td>
+<td><p>104 / 8405 / 9665 / 476 / 416</p></td>
+<td><p>104 / 8368 / 9674 / 500 / 448</p></td>
+<td><p>104 / 8398 / 9680 / 500 / 448</p></td>
+<td><p>104 / 8427 / 9674 / 500 / 448</p></td>
+</tr>
+<tr class="row-odd"><td><p>Version</p></td>
+<td><p>19</p></td>
+<td><p>28 / 2380 / 1635 / 284 / 216</p></td>
+<td><p>28 / 1851 / 1656 / 288 / 248</p></td>
+<td><p>28 / 1851 / 1656 / 288 / 248</p></td>
+<td><p>28 / 1851 / 1656 / 288 / 248</p></td>
+</tr>
+<tr class="row-even"><td><p>DeviceInfo</p></td>
+<td><p>92</p></td>
+<td><p>136 / 6556 / 8232 / 456 / 360</p></td>
+<td><p>140 / 5823 / 8253 / 480 / 392</p></td>
+<td><p>140 / 5823 / 8253 / 480 / 392</p></td>
+<td><p>140 / 5844 / 8275 / 480 / 392</p></td>
+</tr>
+<tr class="row-odd"><td><p>Event</p></td>
+<td><p>35</p></td>
+<td><p>56 / 2469 / 1742 / 284 / 216</p></td>
+<td><p>56 / 1941 / 1763 / 288 / 248</p></td>
+<td><p>56 / 1940 / 1764 / 288 / 248</p></td>
+<td><p>56 / 1947 / 1768 / 288 / 248</p></td>
+</tr>
+<tr class="row-even"><td><p>EventLog</p></td>
+<td><p>134</p></td>
+<td><p>240 / 9169 / 10939 / 476 / 416</p></td>
+<td><p>240 / 9054 / 10960 / 500 / 448</p></td>
+<td><p>240 / 9084 / 10966 / 500 / 448</p></td>
+<td><p>240 / 9141 / 10998 / 500 / 448</p></td>
+</tr>
+<tr class="row-odd"><td><p>Command</p></td>
+<td><p>4</p></td>
+<td><p>40 / 1431 / 1223 / 396 / 300</p></td>
+<td><p>40 / 1009 / 1242 / 420 / 332</p></td>
+<td><p>40 / 1009 / 1242 / 420 / 332</p></td>
+<td><p>40 / 1009 / 1242 / 420 / 332</p></td>
+</tr>
+<tr class="row-even"><td><p>Status</p></td>
+<td><p>50</p></td>
+<td><p>72 / 6249 / 5907 / 472 / 360</p></td>
+<td><p>72 / 5628 / 5928 / 496 / 392</p></td>
+<td><p>72 / 5627 / 5929 / 496 / 392</p></td>
+<td><p>72 / 5628 / 5928 / 496 / 392</p></td>
+</tr>
+<tr class="row-odd"><td><p>Empty</p></td>
+<td><p>0</p></td>
+<td><p>1 / 117 / 103 / 204 / 156</p></td>
+<td><p>1 / 147 / 124 / 228 / 188</p></td>
+<td><p>1 / 147 / 124 / 228 / 188</p></td>
+<td><p>1 / 147 / 124 / 228 / 188</p></td>
+</tr>
+<tr class="row-even"><td><p>Sum of instructions</p></td>
+<td></td>
+<td><p>dec 44296 / enc 44808</p></td>
+<td><p>dec 39821 / enc 45044</p></td>
+<td><p>dec 39879 / enc 45068</p></td>
+<td><p>dec 39994 / enc 45107</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="table-wrapper docutils container" id="id4">
+<table class="docutils align-default" id="id4">
+<caption><span class="caption-text">telemetry: generated code</span><a class="headerlink" href="#id4" title="Link to this table">¶</a></caption>
+<thead>
+<tr class="row-odd"><th class="head"><p>Library</p></th>
+<th class="head"><p>Generated files (KiB)</p></th>
+<th class="head"><p>Lines</p></th>
+<th class="head"><p>Compile time of the adapter (s)</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>nanopb C</p></td>
+<td><p>17</p></td>
+<td><p>413</p></td>
+<td><p>0.1</p></td>
+</tr>
+<tr class="row-odd"><td><p>nanopb-mcpp (enum_size=nanopb, order=declared)</p></td>
+<td><p>38</p></td>
+<td><p>861</p></td>
+<td><p>0.6</p></td>
+</tr>
+<tr class="row-even"><td><p>nanopb-mcpp, enum_size=int</p></td>
+<td><p>38</p></td>
+<td><p>861</p></td>
+<td><p>0.6</p></td>
+</tr>
+<tr class="row-odd"><td><p>nanopb-mcpp, order=aligned</p></td>
+<td><p>38</p></td>
+<td><p>861</p></td>
+<td><p>0.4</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="table-wrapper docutils container" id="id5">
+<table class="docutils align-default" id="id5">
+<caption><span class="caption-text">synthetic: flash of the library (bytes, Cortex-M33, -Os)</span><a class="headerlink" href="#id5" title="Link to this table">¶</a></caption>
+<thead>
+<tr class="row-odd"><th class="head"><p>Library</p></th>
+<th class="head"><p>1 msg</p></th>
+<th class="head"><p>10 msg</p></th>
+<th class="head"><p>20 msg</p></th>
+<th class="head"><p>30 msg</p></th>
+<th class="head"><p>Fixed (fit)</p></th>
+<th class="head"><p>Per message (fit)</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>nanopb C</p></td>
+<td><p>6856</p></td>
+<td><p>7596</p></td>
+<td><p>8460</p></td>
+<td><p>9336</p></td>
+<td><p>6756</p></td>
+<td><p>85.6</p></td>
+</tr>
+<tr class="row-odd"><td><p>nanopb-mcpp (enum_size=nanopb, order=declared)</p></td>
+<td><p>7113</p></td>
+<td><p>7833</p></td>
+<td><p>8609</p></td>
+<td><p>9401</p></td>
+<td><p>7038</p></td>
+<td><p>78.8</p></td>
+</tr>
+<tr class="row-even"><td><p>nanopb-mcpp, enum_size=int</p></td>
+<td><p>7113</p></td>
+<td><p>7833</p></td>
+<td><p>8613</p></td>
+<td><p>9409</p></td>
+<td><p>7037</p></td>
+<td><p>79.0</p></td>
+</tr>
+<tr class="row-odd"><td><p>nanopb-mcpp, order=aligned</p></td>
+<td><p>7113</p></td>
+<td><p>7833</p></td>
+<td><p>8617</p></td>
+<td><p>9421</p></td>
+<td><p>7034</p></td>
+<td><p>79.5</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="table-wrapper docutils container" id="id6">
+<table class="docutils align-default" id="id6">
+<caption><span class="caption-text">synthetic: RAM of the 30 message objects (bytes)</span><a class="headerlink" href="#id6" title="Link to this table">¶</a></caption>
+<thead>
+<tr class="row-odd"><th class="head"><p>Library</p></th>
+<th class="head"><p>RAM</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>nanopb C</p></td>
+<td><p>5344</p></td>
+</tr>
+<tr class="row-odd"><td><p>nanopb-mcpp (enum_size=nanopb, order=declared)</p></td>
+<td><p>5384</p></td>
+</tr>
+<tr class="row-even"><td><p>nanopb-mcpp, enum_size=int</p></td>
+<td><p>5680</p></td>
+</tr>
+<tr class="row-odd"><td><p>nanopb-mcpp, order=aligned</p></td>
+<td><p>5068</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="table-wrapper docutils container" id="id7">
+<table class="docutils align-default" id="id7">
+<caption><span class="caption-text">synthetic: per message (sizeof / decode instructions / encode instructions / decode stack / encode stack)</span><a class="headerlink" href="#id7" title="Link to this table">¶</a></caption>
+<thead>
+<tr class="row-odd"><th class="head"><p>Message</p></th>
+<th class="head"><p>Vector</p></th>
+<th class="head"><p>nanopb C</p></th>
+<th class="head"><p>nanopb-mcpp (enum_size=nanopb, order=declared)</p></th>
+<th class="head"><p>nanopb-mcpp, enum_size=int</p></th>
+<th class="head"><p>nanopb-mcpp, order=aligned</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>S00</p></td>
+<td><p>41</p></td>
+<td><p>44 / 2747 / 2091 / 284 / 216</p></td>
+<td><p>44 / 2065 / 2110 / 304 / 248</p></td>
+<td><p>44 / 2065 / 2110 / 304 / 248</p></td>
+<td><p>40 / 2072 / 2125 / 304 / 248</p></td>
+</tr>
+<tr class="row-odd"><td><p>S01</p></td>
+<td><p>185</p></td>
+<td><p>240 / 11625 / 14248 / 476 / 416</p></td>
+<td><p>244 / 10653 / 14253 / 500 / 448</p></td>
+<td><p>244 / 10652 / 14254 / 500 / 448</p></td>
+<td><p>228 / 10697 / 14268 / 500 / 448</p></td>
+</tr>
+<tr class="row-even"><td><p>S02</p></td>
+<td><p>94</p></td>
+<td><p>104 / 7080 / 9045 / 472 / 360</p></td>
+<td><p>104 / 6505 / 9058 / 496 / 392</p></td>
+<td><p>104 / 6505 / 9058 / 496 / 392</p></td>
+<td><p>96 / 6501 / 9073 / 496 / 392</p></td>
+</tr>
+<tr class="row-odd"><td><p>S03</p></td>
+<td><p>35</p></td>
+<td><p>120 / 5667 / 4692 / 360 / 256</p></td>
+<td><p>120 / 4679 / 4713 / 384 / 288</p></td>
+<td><p>136 / 4683 / 4720 / 384 / 288</p></td>
+<td><p>116 / 4675 / 4713 / 384 / 288</p></td>
+</tr>
+<tr class="row-even"><td><p>S04</p></td>
+<td><p>95</p></td>
+<td><p>136 / 6870 / 7280 / 472 / 360</p></td>
+<td><p>136 / 5561 / 7295 / 496 / 392</p></td>
+<td><p>136 / 5554 / 7291 / 496 / 392</p></td>
+<td><p>120 / 5547 / 7292 / 496 / 392</p></td>
+</tr>
+<tr class="row-odd"><td><p>S05</p></td>
+<td><p>148</p></td>
+<td><p>232 / 14359 / 15174 / 476 / 416</p></td>
+<td><p>232 / 13428 / 15183 / 500 / 448</p></td>
+<td><p>232 / 13428 / 15183 / 500 / 448</p></td>
+<td><p>216 / 13482 / 15205 / 500 / 448</p></td>
+</tr>
+<tr class="row-even"><td><p>S06</p></td>
+<td><p>73</p></td>
+<td><p>124 / 5263 / 6146 / 472 / 360</p></td>
+<td><p>124 / 4254 / 6161 / 496 / 392</p></td>
+<td><p>124 / 4254 / 6161 / 496 / 392</p></td>
+<td><p>116 / 4242 / 6162 / 496 / 392</p></td>
+</tr>
+<tr class="row-odd"><td><p>S07</p></td>
+<td><p>112</p></td>
+<td><p>160 / 11345 / 11403 / 476 / 416</p></td>
+<td><p>160 / 10359 / 11416 / 500 / 448</p></td>
+<td><p>160 / 10358 / 11417 / 500 / 448</p></td>
+<td><p>152 / 10400 / 11423 / 500 / 448</p></td>
+</tr>
+<tr class="row-even"><td><p>S08</p></td>
+<td><p>148</p></td>
+<td><p>216 / 11208 / 13194 / 476 / 416</p></td>
+<td><p>216 / 10770 / 13203 / 500 / 448</p></td>
+<td><p>216 / 10770 / 13203 / 500 / 448</p></td>
+<td><p>200 / 10813 / 13210 / 500 / 448</p></td>
+</tr>
+<tr class="row-odd"><td><p>S09</p></td>
+<td><p>60</p></td>
+<td><p>112 / 4424 / 3534 / 344 / 256</p></td>
+<td><p>116 / 3341 / 3553 / 368 / 288</p></td>
+<td><p>140 / 3352 / 3562 / 368 / 288</p></td>
+<td><p>112 / 3330 / 3553 / 368 / 288</p></td>
+</tr>
+<tr class="row-even"><td><p>S10</p></td>
+<td><p>88</p></td>
+<td><p>104 / 5483 / 5961 / 472 / 360</p></td>
+<td><p>104 / 4755 / 5976 / 496 / 392</p></td>
+<td><p>104 / 4755 / 5976 / 496 / 392</p></td>
+<td><p>104 / 4762 / 5976 / 496 / 392</p></td>
+</tr>
+<tr class="row-odd"><td><p>S11</p></td>
+<td><p>66</p></td>
+<td><p>76 / 5110 / 5701 / 472 / 360</p></td>
+<td><p>80 / 4401 / 5718 / 496 / 392</p></td>
+<td><p>80 / 4401 / 5718 / 496 / 392</p></td>
+<td><p>76 / 4414 / 5720 / 496 / 392</p></td>
+</tr>
+<tr class="row-even"><td><p>S12</p></td>
+<td><p>28</p></td>
+<td><p>80 / 3819 / 2463 / 284 / 216</p></td>
+<td><p>80 / 2841 / 2480 / 288 / 248</p></td>
+<td><p>80 / 2841 / 2480 / 288 / 248</p></td>
+<td><p>72 / 2861 / 2495 / 288 / 248</p></td>
+</tr>
+<tr class="row-odd"><td><p>S13</p></td>
+<td><p>60</p></td>
+<td><p>76 / 5177 / 4069 / 360 / 256</p></td>
+<td><p>76 / 4241 / 4084 / 384 / 288</p></td>
+<td><p>92 / 4246 / 4090 / 384 / 288</p></td>
+<td><p>76 / 4253 / 4098 / 384 / 288</p></td>
+</tr>
+<tr class="row-even"><td><p>S14</p></td>
+<td><p>156</p></td>
+<td><p>252 / 13537 / 14891 / 476 / 416</p></td>
+<td><p>256 / 12679 / 14892 / 500 / 448</p></td>
+<td><p>256 / 12679 / 14892 / 500 / 448</p></td>
+<td><p>240 / 12729 / 14899 / 500 / 448</p></td>
+</tr>
+<tr class="row-odd"><td><p>S15</p></td>
+<td><p>205</p></td>
+<td><p>300 / 16848 / 21108 / 552 / 416</p></td>
+<td><p>300 / 16295 / 21101 / 576 / 448</p></td>
+<td><p>320 / 16292 / 21124 / 576 / 448</p></td>
+<td><p>284 / 16363 / 21134 / 576 / 448</p></td>
+</tr>
+<tr class="row-even"><td><p>S16</p></td>
+<td><p>139</p></td>
+<td><p>200 / 12155 / 14407 / 552 / 400</p></td>
+<td><p>200 / 10921 / 14410 / 576 / 432</p></td>
+<td><p>216 / 10926 / 14419 / 576 / 432</p></td>
+<td><p>184 / 10923 / 14422 / 576 / 432</p></td>
+</tr>
+<tr class="row-odd"><td><p>S17</p></td>
+<td><p>166</p></td>
+<td><p>232 / 14086 / 17317 / 552 / 400</p></td>
+<td><p>232 / 12629 / 17294 / 576 / 432</p></td>
+<td><p>264 / 12649 / 17314 / 576 / 432</p></td>
+<td><p>232 / 12627 / 17279 / 576 / 432</p></td>
+</tr>
+<tr class="row-even"><td><p>S18</p></td>
+<td><p>169</p></td>
+<td><p>212 / 11435 / 11626 / 476 / 416</p></td>
+<td><p>212 / 10551 / 11639 / 500 / 448</p></td>
+<td><p>212 / 10551 / 11639 / 500 / 448</p></td>
+<td><p>196 / 10614 / 11676 / 500 / 448</p></td>
+</tr>
+<tr class="row-odd"><td><p>S19</p></td>
+<td><p>68</p></td>
+<td><p>96 / 5695 / 4139 / 344 / 256</p></td>
+<td><p>96 / 4463 / 4158 / 368 / 288</p></td>
+<td><p>96 / 4461 / 4160 / 368 / 288</p></td>
+<td><p>88 / 4462 / 4152 / 368 / 288</p></td>
+</tr>
+<tr class="row-even"><td><p>S20</p></td>
+<td><p>272</p></td>
+<td><p>376 / 22295 / 24720 / 536 / 456</p></td>
+<td><p>376 / 21341 / 24719 / 560 / 488</p></td>
+<td><p>376 / 21408 / 24737 / 560 / 488</p></td>
+<td><p>344 / 21283 / 24724 / 560 / 488</p></td>
+</tr>
+<tr class="row-odd"><td><p>S21</p></td>
+<td><p>421</p></td>
+<td><p>640 / 30327 / 38826 / 552 / 456</p></td>
+<td><p>648 / 29360 / 38819 / 576 / 488</p></td>
+<td><p>664 / 29409 / 38841 / 576 / 488</p></td>
+<td><p>600 / 29270 / 38785 / 576 / 488</p></td>
+</tr>
+<tr class="row-even"><td><p>S22</p></td>
+<td><p>68</p></td>
+<td><p>88 / 4454 / 5308 / 472 / 360</p></td>
+<td><p>88 / 3867 / 5325 / 496 / 392</p></td>
+<td><p>88 / 3867 / 5325 / 496 / 392</p></td>
+<td><p>84 / 3863 / 5325 / 496 / 392</p></td>
+</tr>
+<tr class="row-odd"><td><p>S23</p></td>
+<td><p>82</p></td>
+<td><p>116 / 7148 / 9195 / 552 / 400</p></td>
+<td><p>116 / 6480 / 9204 / 576 / 432</p></td>
+<td><p>152 / 6493 / 9221 / 576 / 432</p></td>
+<td><p>116 / 6480 / 9205 / 576 / 432</p></td>
+</tr>
+<tr class="row-even"><td><p>S24</p></td>
+<td><p>115</p></td>
+<td><p>144 / 8257 / 9771 / 552 / 400</p></td>
+<td><p>144 / 7198 / 9774 / 576 / 432</p></td>
+<td><p>160 / 7203 / 9783 / 576 / 432</p></td>
+<td><p>144 / 7191 / 9770 / 576 / 432</p></td>
+</tr>
+<tr class="row-odd"><td><p>S25</p></td>
+<td><p>81</p></td>
+<td><p>112 / 6475 / 8491 / 536 / 400</p></td>
+<td><p>120 / 5940 / 8508 / 560 / 432</p></td>
+<td><p>120 / 5938 / 8512 / 560 / 432</p></td>
+<td><p>112 / 5912 / 8495 / 560 / 432</p></td>
+</tr>
+<tr class="row-even"><td><p>S26</p></td>
+<td><p>73</p></td>
+<td><p>96 / 6493 / 4474 / 344 / 256</p></td>
+<td><p>96 / 5576 / 4493 / 368 / 288</p></td>
+<td><p>120 / 5593 / 4505 / 368 / 288</p></td>
+<td><p>88 / 5580 / 4493 / 368 / 288</p></td>
+</tr>
+<tr class="row-odd"><td><p>S27</p></td>
+<td><p>227</p></td>
+<td><p>280 / 17303 / 20863 / 552 / 456</p></td>
+<td><p>280 / 16239 / 20848 / 576 / 488</p></td>
+<td><p>312 / 16249 / 20866 / 576 / 488</p></td>
+<td><p>272 / 16217 / 20852 / 576 / 488</p></td>
+</tr>
+<tr class="row-even"><td><p>S28</p></td>
+<td><p>87</p></td>
+<td><p>136 / 5095 / 4127 / 344 / 256</p></td>
+<td><p>136 / 3949 / 4144 / 368 / 288</p></td>
+<td><p>160 / 3946 / 4152 / 368 / 288</p></td>
+<td><p>128 / 3947 / 4156 / 368 / 288</p></td>
+</tr>
+<tr class="row-odd"><td><p>S29</p></td>
+<td><p>151</p></td>
+<td><p>240 / 9402 / 10622 / 536 / 400</p></td>
+<td><p>248 / 8070 / 10619 / 560 / 432</p></td>
+<td><p>272 / 8069 / 10633 / 560 / 432</p></td>
+<td><p>232 / 8075 / 10632 / 560 / 432</p></td>
+</tr>
+<tr class="row-even"><td><p>Sum of instructions</p></td>
+<td></td>
+<td><p>dec 291182 / enc 324886</p></td>
+<td><p>dec 263411 / enc 325150</p></td>
+<td><p>dec 263597 / enc 325346</p></td>
+<td><p>dec 263585 / enc 325312</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="table-wrapper docutils container" id="id8">
+<table class="docutils align-default" id="id8">
+<caption><span class="caption-text">synthetic: generated code</span><a class="headerlink" href="#id8" title="Link to this table">¶</a></caption>
+<thead>
+<tr class="row-odd"><th class="head"><p>Library</p></th>
+<th class="head"><p>Generated files (KiB)</p></th>
+<th class="head"><p>Lines</p></th>
+<th class="head"><p>Compile time of the adapter (s)</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>nanopb C</p></td>
+<td><p>52</p></td>
+<td><p>1330</p></td>
+<td><p>0.2</p></td>
+</tr>
+<tr class="row-odd"><td><p>nanopb-mcpp (enum_size=nanopb, order=declared)</p></td>
+<td><p>134</p></td>
+<td><p>2999</p></td>
+<td><p>0.8</p></td>
+</tr>
+<tr class="row-even"><td><p>nanopb-mcpp, enum_size=int</p></td>
+<td><p>134</p></td>
+<td><p>2999</p></td>
+<td><p>0.8</p></td>
+</tr>
+<tr class="row-odd"><td><p>nanopb-mcpp, order=aligned</p></td>
+<td><p>134</p></td>
+<td><p>2999</p></td>
+<td><p>0.6</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="measured-results">
+<h2>Measured results<a class="headerlink" href="#measured-results" title="Link to this heading">¶</a></h2>
+<p>Measured with the native API on 2026-12-21 with nanopb 0.4.9 (the Zephyr
+module’s) and the GCC of the Zephyr SDK 1.0.1. All round trips reproduce the
+vectors.</p>
+<div class="table-wrapper docutils container" id="id9">
+<table class="docutils align-default" id="id9">
+<caption><span class="caption-text">synthetic, 30 messages: library flash, RAM and instructions</span><a class="headerlink" href="#id9" title="Link to this table">¶</a></caption>
+<thead>
+<tr class="row-odd"><th class="head"><p>Library</p></th>
+<th class="head"><p>Flash</p></th>
+<th class="head"><p>Fixed + per message (fit)</p></th>
+<th class="head"><p>RAM</p></th>
+<th class="head"><p>Decode, all messages</p></th>
+<th class="head"><p>Encode, all messages</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>nanopb C</p></td>
+<td><p>9554</p></td>
+<td><p>6974 + 85.6</p></td>
+<td><p>5344</p></td>
+<td><p>292831</p></td>
+<td><p>326197</p></td>
+</tr>
+<tr class="row-odd"><td><p>nanopb-mcpp, defaults (<code class="docutils literal notranslate"><span class="pre">enum_size=nanopb</span></code>, <code class="docutils literal notranslate"><span class="pre">order=declared</span></code>)</p></td>
+<td><p>9547 (−0.1 %)</p></td>
+<td><p>7184 + 78.8</p></td>
+<td><p>5384 (+0.7 %)</p></td>
+<td><p>293051 (+0.1 %)</p></td>
+<td><p>326461 (+0.1 %)</p></td>
+</tr>
+<tr class="row-even"><td><p>nanopb-mcpp, <code class="docutils literal notranslate"><span class="pre">enum_size=int</span></code></p></td>
+<td><p>9555 (0.0 %)</p></td>
+<td><p>7183 + 79.0</p></td>
+<td><p>5680 (+6.3 %)</p></td>
+<td><p>293209 (+0.1 %)</p></td>
+<td><p>326657 (+0.1 %)</p></td>
+</tr>
+<tr class="row-odd"><td><p>nanopb-mcpp, <code class="docutils literal notranslate"><span class="pre">order=aligned</span></code></p></td>
+<td><p>9567 (+0.1 %)</p></td>
+<td><p>7180 + 79.5</p></td>
+<td><p>5068 (−5.2 %)</p></td>
+<td><p>293422 (+0.2 %)</p></td>
+<td><p>326623 (+0.1 %)</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="table-wrapper docutils container" id="id10">
+<table class="docutils align-default" id="id10">
+<caption><span class="caption-text">telemetry, 12 messages: library flash, RAM and instructions</span><a class="headerlink" href="#id10" title="Link to this table">¶</a></caption>
+<thead>
+<tr class="row-odd"><th class="head"><p>Library</p></th>
+<th class="head"><p>Flash</p></th>
+<th class="head"><p>Fixed + per message (fit)</p></th>
+<th class="head"><p>RAM</p></th>
+<th class="head"><p>Decode, all messages</p></th>
+<th class="head"><p>Encode, all messages</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>nanopb C</p></td>
+<td><p>8466</p></td>
+<td><p>6992 + 121.1</p></td>
+<td><p>737</p></td>
+<td><p>44820</p></td>
+<td><p>44982</p></td>
+</tr>
+<tr class="row-odd"><td><p>nanopb-mcpp, defaults (<code class="docutils literal notranslate"><span class="pre">enum_size=nanopb</span></code>, <code class="docutils literal notranslate"><span class="pre">order=declared</span></code>)</p></td>
+<td><p>8647 (+2.1 %)</p></td>
+<td><p>7182 + 120.4</p></td>
+<td><p>741 (+0.5 %)</p></td>
+<td><p>45028 (+0.5 %)</p></td>
+<td><p>45218 (+0.5 %)</p></td>
+</tr>
+<tr class="row-even"><td><p>nanopb-mcpp, <code class="docutils literal notranslate"><span class="pre">enum_size=int</span></code></p></td>
+<td><p>8647 (+2.1 %)</p></td>
+<td><p>7182 + 120.4</p></td>
+<td><p>761 (+3.3 %)</p></td>
+<td><p>45124 (+0.7 %)</p></td>
+<td><p>45242 (+0.6 %)</p></td>
+</tr>
+<tr class="row-odd"><td><p>nanopb-mcpp, <code class="docutils literal notranslate"><span class="pre">order=aligned</span></code></p></td>
+<td><p>8647 (+2.1 %)</p></td>
+<td><p>7182 + 120.4</p></td>
+<td><p>741 (+0.5 %)</p></td>
+<td><p>45286 (+1.0 %)</p></td>
+<td><p>45281 (+0.7 %)</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>The deepest stack is 24 bytes deeper for decoding and 32 bytes deeper for
+encoding than nanopb C’s, the frames of the free functions and the runtime
+functions between the caller and <code class="docutils literal notranslate"><span class="pre">pb_decode()</span></code>/<code class="docutils literal notranslate"><span class="pre">pb_encode()</span></code>.</p>
+</section>
+<section id="reading-the-results">
+<h2>Reading the results<a class="headerlink" href="#reading-the-results" title="Link to this heading">¶</a></h2>
+<ul class="simple">
+<li><p><strong>Flash</strong> per message type is below nanopb C’s, because each field takes
+the narrowest descriptor format. The runtime adds a fixed part of about
+190 bytes, the shared encode and decode functions with their error
+reporting and the clearing of a message after a failed decode, so a small
+schema takes more flash in total (+2.1 % with 12 messages) and a larger one less (−0.1 % with 30).</p></li>
+<li><p><strong>RAM</strong> with the defaults is 0.5 to 0.75 % above nanopb C’s: flags, counts
+and oneof cases are inside the member types, which are aligned as units,
+so they cannot use the padding after the member before them as nanopb C’s
+separate members can (<a class="reference internal" href="concepts/member-layout.html"><span class="doc">Member layout</span></a>). This cost is accepted for designated
+initializers in the order of the <code class="docutils literal notranslate"><span class="pre">.proto</span></code> file. <code class="docutils literal notranslate"><span class="pre">order=aligned</span></code> saves
+the padding between members and is 5 % below nanopb C on the synthetic
+set. <code class="docutils literal notranslate"><span class="pre">enum_size=int</span></code> adds 3 bytes per enum field and per item of a
+repeated enum field (<code class="docutils literal notranslate"><span class="pre">StateChange</span></code> holds 6 states in 24 bytes instead
+of 6): 3 to 6 % above nanopb C.</p></li>
+<li><p><strong>Instructions</strong> are within 0.5 % of nanopb C over all messages with the
+defaults. A single call costs about 20 instructions more, the free
+function and the runtime function between the caller and nanopb.</p></li>
+</ul>
+</section>
+<section id="embeddedproto">
+<h2>EmbeddedProto<a class="headerlink" href="#embeddedproto" title="Link to this heading">¶</a></h2>
+<p>Measured in the same run with <code class="docutils literal notranslate"><span class="pre">--with-embeddedproto</span></code> (EmbeddedProto 4.0.0):</p>
+<div class="table-wrapper docutils container" id="id11">
+<table class="docutils align-default" id="id11">
+<caption><span class="caption-text">EmbeddedProto against nanopb-mcpp (previous, protobuf-style API, <code class="docutils literal notranslate"><span class="pre">enum_size=int</span></code>, <code class="docutils literal notranslate"><span class="pre">order=aligned</span></code>; not measured again)</span><a class="headerlink" href="#id11" title="Link to this table">¶</a></caption>
+<thead>
+<tr class="row-odd"><th class="head"><p>Set</p></th>
+<th class="head"><p>Flash, nanopb-mcpp</p></th>
+<th class="head"><p>Flash, EmbeddedProto</p></th>
+<th class="head"><p>RAM, nanopb-mcpp</p></th>
+<th class="head"><p>RAM, EmbeddedProto</p></th>
+<th class="head"><p>Decode + encode instructions, nanopb-mcpp</p></th>
+<th class="head"><p>Decode + encode instructions, EmbeddedProto</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>telemetry (12)</p></td>
+<td><p>8603</p></td>
+<td><p>10994</p></td>
+<td><p>757</p></td>
+<td><p>1192</p></td>
+<td><p>90306</p></td>
+<td><p>42564</p></td>
+</tr>
+<tr class="row-odd"><td><p>synthetic (30)</p></td>
+<td><p>9539</p></td>
+<td><p>27064</p></td>
+<td><p>5352</p></td>
+<td><p>7908</p></td>
+<td><p>620147</p></td>
+<td><p>341951</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>EmbeddedProto generates the encoding code per message type: about 840
+bytes per type against about 80–130 for nanopb-mcpp’s tables, with a
+small fixed part. Below three or four message types it takes less flash;
+above, nanopb-mcpp does. EmbeddedProto needs about half the instructions
+and less stack. Its round trip of an empty message fails in the harness,
+and it encodes some synthetic messages in another field order (same
+content).</p>
+</section>
+<section id="comparison-with-the-evaluation">
+<h2>Comparison with the evaluation<a class="headerlink" href="#comparison-with-the-evaluation" title="Link to this heading">¶</a></h2>
+<p>The evaluation that preceded the project measured its prototype on the
+synthetic set with the same method: flash 9474 bytes, RAM 5420 bytes with
+<code class="docutils literal notranslate"><span class="pre">enum_size=int</span></code> and 5068 bytes with <code class="docutils literal notranslate"><span class="pre">enum_size=nanopb</span></code>, instructions
+within 0.6 % of nanopb C. The previous API of nanopb-mcpp took 65 bytes
+more flash, for the runtime functions that report the encoded size and
+nanopb’s error message, and less RAM (5352 and 5016 bytes) since it stored
+the presence flags next to their fields instead of in a wrapper. The native
+API stores them in a wrapper again (<code class="docutils literal notranslate"><span class="pre">nanopb::optional&lt;T&gt;</span></code>), as the
+evaluation’s prototype did.</p>
+</section>
+</section>
+
+        </article>
+      </div>
+      <footer>
+        
+        <div class="related-pages">
+          
+          <a class="prev-page" href="reference/compatibility.html">
+              <svg class="furo-related-icon"><use href="#svg-arrow-right"></use></svg>
+              <div class="page-info">
+                <div class="context">
+                  <span>Previous</span>
+                </div>
+                
+                <div class="title">Compatibility policy</div>
+                
+              </div>
+            </a>
+        </div>
+        <div class="bottom-of-page">
+          <div class="left-details">
+            Made with <a href="https://www.sphinx-doc.org/">Sphinx</a> and <a class="muted-link" href="https://pradyunsg.me">@pradyunsg</a>'s
+            
+            <a href="https://github.com/pradyunsg/furo">Furo</a>
+            
+          </div>
+          <div class="right-details">
+            
+          </div>
+        </div>
+        
+      </footer>
+    </div>
+    <aside class="toc-drawer">
+      
+      
+      <div class="toc-sticky toc-scroll">
+        <div class="toc-title-container">
+          <span class="toc-title">
+            On this page
+          </span>
+        </div>
+        <div class="toc-tree-container">
+          <div class="toc-tree">
+            <ul>
+<li><a class="reference internal" href="#">Performance</a><ul>
+<li><a class="reference internal" href="#method">Method</a></li>
+<li><a class="reference internal" href="#running-it">Running it</a></li>
+<li><a class="reference internal" href="#budgets">Budgets</a></li>
+<li><a class="reference internal" href="#latest-results-of-main">Latest results of <code class="docutils literal notranslate"><span class="pre">main</span></code></a></li>
+<li><a class="reference internal" href="#measured-results">Measured results</a></li>
+<li><a class="reference internal" href="#reading-the-results">Reading the results</a></li>
+<li><a class="reference internal" href="#embeddedproto">EmbeddedProto</a></li>
+<li><a class="reference internal" href="#comparison-with-the-evaluation">Comparison with the evaluation</a></li>
+</ul>
+</li>
+</ul>
+
+          </div>
+        </div>
+      </div>
+      
+      
+    </aside>
+  </div>
+</div><script src="_static/documentation_options.js?v=01f34227"></script>
+    <script src="_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="_static/scripts/furo.js?v=46bd48cc"></script>
+    <script src="_static/clipboard.min.js?v=a7894cd8"></script>
+    <script src="_static/copybutton.js?v=f281be69"></script>
+    </body>
+</html>
