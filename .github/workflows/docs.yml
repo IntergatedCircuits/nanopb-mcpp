@@ -1,14 +1,15 @@
 # Documentation site: builds with Sphinx, Doxygen and
 # Breathe on every change, checks the links, and publishes to GitHub Pages:
 # main to /main/, each release tag vX.Y.Z to /X.Y/, with /latest/ and the
-# site root pointing to the newest release. The latest benchmark results of
-# main are part of the main build.
+# site root pointing to the newest release. Pre-release tags (v0.1.0rc1) are
+# not published. The latest benchmark results of main are part of the main
+# build.
 name: docs
 
 on:
   push:
     branches: [main]
-    tags: ["v*"]
+    tags: ["v[0-9]+.[0-9]+.[0-9]+"]
   pull_request:
   workflow_run:
     workflows: [bench]
