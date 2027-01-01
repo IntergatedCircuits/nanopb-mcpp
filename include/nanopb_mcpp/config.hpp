@@ -150,6 +150,20 @@
 #define NANOPB_MCPP_LIFETIMEBOUND
 #endif
 
+#if defined(_MSC_VER) && !defined(__clang__)
+/** \brief Make a constructor from constants `consteval`; with MSVC, `constexpr`.
+ *
+ *  MSVC 19.44 rejects a `consteval` constructor of a member in the
+ *  initializer of a local aggregate (C7595), which is how messages are
+ *  initialized. The checks of these constructors then fail the build in a
+ *  constant expression, and abort the program elsewhere.
+ */
+#define NANOPB_MCPP_CONSTEVAL constexpr
+#else
+/** \brief Make a constructor from constants `consteval`; with MSVC, `constexpr`. */
+#define NANOPB_MCPP_CONSTEVAL consteval
+#endif
+
 namespace nanopb::inline mcpp_v1::mcpp_detail
 {
 

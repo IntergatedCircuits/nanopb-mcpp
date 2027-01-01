@@ -163,7 +163,7 @@ set_tests_properties(
   PROPERTIES
     RUN_SERIAL TRUE
     PASS_REGULAR_EXPRESSION
-      "GeneratedCodeVersion<0, 99>.*runtime ${_npbm_version_re}|runtime ${_npbm_version_re}.*GeneratedCodeVersion<0, 99>"
+      "GeneratedCodeVersion<0, ?99>.*runtime ${_npbm_version_re}|runtime ${_npbm_version_re}.*GeneratedCodeVersion<0, ?99>"
 )
 
 # A field larger than 65535 octets or items without PB_FIELD_32BIT fails and

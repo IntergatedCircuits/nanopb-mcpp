@@ -42,8 +42,17 @@ set(
   "single_pass_range=compatible_range"
   "ignored_try_push_back=nodiscard|ignoring return value"
   "ignored_decode=nodiscard|ignoring return value"
-  "narrowing_int_size=may change value|loses integer precision"
+  "narrowing_int_size=may change value|loses integer precision|possible loss of data"
 )
+if(MSVC AND NOT CMAKE_CXX_COMPILER_ID STREQUAL "Clang")
+  # checked at run time here, see NANOPB_MCPP_CONSTEVAL
+  list(
+    FILTER npbm_must_fail
+    EXCLUDE
+    REGEX
+      "^(string_literal_with_nul|bytes_over_bound|repeated_over_bound|map_over_bound|map_repeated_key|runtime_value_in_initializer)="
+  )
+endif()
 foreach(entry IN LISTS npbm_must_fail)
   string(REPLACE "=" ";" parts "${entry}")
   list(GET parts 0 name)

@@ -9,10 +9,12 @@ expected outputs with ``UPDATE_CHECKER_EXPECTED=1 pytest tests/checker``.
 
 from __future__ import annotations
 
+import os
 from pathlib import Path
 
 import pytest
 
+from nanopb_mcpp.adapter import Nanopb
 from nanopb_mcpp.checker.findings import Mode
 from nanopb_mcpp.checker.rules import all_rules
 
@@ -32,8 +34,17 @@ def case_args(case: Path) -> list[str]:
     return [*args, "-I", "."]
 
 
+def uses_enum_intsize(case: Path) -> bool:
+    """Return whether the options files of `case` use `enum_intsize`, new in nanopb 0.4.9."""
+    return any("enum_intsize" in p.read_text(encoding="utf-8") for p in case.rglob("*.options"))
+
+
 @pytest.mark.parametrize("case", CASES, ids=[f"{c.parent.name}/{c.name}" for c in CASES])
 def test_fixture(case: Path, workdir: Path) -> None:
+    if uses_enum_intsize(case) and not Nanopb(os.environ.get("NANOPB_DIR") or None).has_option(
+        "enum_intsize"
+    ):
+        pytest.skip("this nanopb lacks enum_intsize")
     rc, out = run(case_args(case), case / "candidate", workdir / "out.txt")
     expected = case / "expected.txt"
     if UPDATE:

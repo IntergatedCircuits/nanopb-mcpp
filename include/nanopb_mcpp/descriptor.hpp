@@ -81,9 +81,12 @@ constexpr unsigned width(const FieldDesc& f)
     {
         field_does_not_fit_any_descriptor_format();
     }
-    if (sizeof(pb_size_t) < 4 && (!fits(f.data_size, 16) || !fits(f.array_size, 16)))
+    if constexpr (sizeof(pb_size_t) < 4)
     {
-        field_size_or_count_needs_PB_FIELD_32BIT();
+        if (!fits(f.data_size, 16) || !fits(f.array_size, 16))
+        {
+            field_size_or_count_needs_PB_FIELD_32BIT();
+        }
     }
     return 8;
 }

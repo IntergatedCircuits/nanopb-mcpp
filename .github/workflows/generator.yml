@@ -32,23 +32,24 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-24.04, macos-14, windows-2022]
+        os: [ubuntu-24.04, macos-15, windows-2022]
         python: ["3.11", "3.14"]
         name: [nanopb 0.4.9 protobuf 7]
         packages: ["nanopb~=0.4.9.0 protobuf~=7.0"]
+        # grpcio-tools brings protoc, whose generated code needs a protobuf at least as new
         include:
           - os: ubuntu-24.04
             python: "3.11"
             name: nanopb 0.4.8 protobuf 4
-            packages: "nanopb==0.4.8 protobuf~=4.21 setuptools<80"
+            packages: "nanopb==0.4.8 protobuf~=4.21 grpcio-tools~=1.62.0 setuptools<80"
           - os: ubuntu-24.04
             python: "3.12"
             name: nanopb 0.4.9 protobuf 5
-            packages: "nanopb~=0.4.9.0 protobuf~=5.26"
+            packages: "nanopb~=0.4.9.0 protobuf~=5.26 grpcio-tools~=1.71.0"
           - os: ubuntu-24.04
             python: "3.13"
             name: nanopb 0.4.9 protobuf 6
-            packages: "nanopb~=0.4.9.0 protobuf~=6.30"
+            packages: "nanopb~=0.4.9.0 protobuf~=6.30 grpcio-tools~=1.76.0"
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

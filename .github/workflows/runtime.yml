@@ -46,12 +46,15 @@ jobs:
             os: ubuntu-24.04
             cc: clang-16
             cxx: clang++-16
+            # Clang 16 cannot parse the C++23 <ranges> of libstdc++ 13 and 14
+            cxxflags: --gcc-install-dir=/usr/lib/gcc/x86_64-linux-gnu/12
+            packages: libstdc++-12-dev
           - name: clang-18
             os: ubuntu-24.04
             cc: clang-18
             cxx: clang++-18
           - name: apple-clang
-            os: macos-14
+            os: macos-15
             cc: clang
             cxx: clang++
           - name: msvc-2022
@@ -71,15 +74,18 @@ jobs:
       - name: Install the compiler
         if: runner.os == 'Linux'
         env:
+          PACKAGES: ${{ matrix.packages }}
           CXX_PACKAGE: ${{ startsWith(matrix.cxx, 'g++') && matrix.cxx || matrix.cc }}
         run: |
           sudo apt-get update
-          sudo apt-get install -y "$CXX_PACKAGE"
+          # shellcheck disable=SC2086 # none or several packages
+          sudo apt-get install -y "$CXX_PACKAGE" $PACKAGES
       - name: Configure
         shell: bash
         env:
           CC: ${{ matrix.cc }}
           CXX: ${{ matrix.cxx }}
+          CXXFLAGS: ${{ matrix.cxxflags }}
         run: |
           cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Debug \
               -DCMAKE_CXX_STANDARD=${{ matrix.std }} \
@@ -145,6 +151,7 @@ jobs:
           ctest --test-dir build -j 4
       - name: Report
         run: |
+          mkdir -p build/coverage # gcovr does not create it
           gcovr --gcov-executable gcov-14 --merge-lines -r . --filter src/ --filter include/ \
               --exclude-unreachable-branches --fail-under-line 95 \
               --txt --html-details build/coverage/index.html --cobertura build/coverage.xml
@@ -196,7 +203,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-24.04, macos-14, windows-2022]
+        os: [ubuntu-24.04, macos-15, windows-2022]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

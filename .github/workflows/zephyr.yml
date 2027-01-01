@@ -92,10 +92,13 @@ jobs:
           west init -l nanopb_mcpp || true
           west update --narrow -o=--depth=1
           west zephyr-export
+          # the image registers its SDK in the home directory, which GitHub replaces
+          echo "ZEPHYR_SDK_INSTALL_DIR=$(find /opt/toolchains -maxdepth 1 -name 'zephyr-sdk-*')" >> "$GITHUB_ENV"
           pip install -r nanopb_mcpp/zephyr/requirements.txt
 
       - name: Twister
         run: |
+          # shellcheck disable=SC2086 # several arguments, split on purpose
           zephyr/scripts/twister -j 4 --inline-logs --enable-size-report \
             -T nanopb_mcpp/tests/zephyr -T nanopb_mcpp/samples/zephyr \
             $PLATFORMS -O twister-out
@@ -146,6 +149,8 @@ jobs:
           west init -l nanopb_mcpp || true
           west update --narrow -o=--depth=1
           west zephyr-export
+          # the image registers its SDK in the home directory, which GitHub replaces
+          echo "ZEPHYR_SDK_INSTALL_DIR=$(find /opt/toolchains -maxdepth 1 -name 'zephyr-sdk-*')" >> "$GITHUB_ENV"
           pip install -r nanopb_mcpp/zephyr/requirements.txt
 
       - name: Build the samples, base and head
@@ -153,6 +158,7 @@ jobs:
           base_modules="$PWD/modules/lib/nanopb;$PWD/modules/hal/cmsis_6;$PWD/modules/lib/picolibc;$PWD/base/nanopb_mcpp"
           for side in base head; do
             if [ $side = base ]; then root=base/nanopb_mcpp; extra="-x=ZEPHYR_MODULES=$base_modules"; else root=nanopb_mcpp; extra=""; fi
+            # shellcheck disable=SC2086 # empty or one argument
             zephyr/scripts/twister -j 4 --build-only --enable-size-report \
               -T $root/samples/zephyr -p mps2/an521/cpu0 \
               -O footprint-$side $extra

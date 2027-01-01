@@ -24,6 +24,7 @@
 #include <concepts>
 #include <cstddef>
 #include <cstdint>
+#include <cstdlib>
 #include <cstring>
 #include <iterator>
 #include <optional>
@@ -59,12 +60,32 @@ namespace mcpp_detail
 
 struct access;
 
+#if defined(_MSC_VER) && !defined(__clang__)
+// Not constexpr: they fail a constant evaluation, and abort outside of one,
+// see NANOPB_MCPP_CONSTEVAL.
+/** \brief Reject a string literal that holds a NUL character. */
+[[noreturn]] inline void string_literal_contains_nul()
+{
+    std::abort();
+}
+/** \brief Reject an initializer with more items than the bound. */
+[[noreturn]] inline void initializer_exceeds_bound()
+{
+    std::abort();
+}
+/** \brief Reject a map initializer that names a key twice. */
+[[noreturn]] inline void initializer_repeats_key()
+{
+    std::abort();
+}
+#else
 /** \brief Fail the constant evaluation of a string literal that holds a NUL character. */
 void string_literal_contains_nul(); // NOLINT: never defined on purpose
 /** \brief Fail the constant evaluation of an initializer with more items than the bound. */
 void initializer_exceeds_bound(); // NOLINT: never defined on purpose
 /** \brief Fail the constant evaluation of a map initializer that names a key twice. */
 void initializer_repeats_key(); // NOLINT: never defined on purpose
+#endif
 
 /** \brief Copy `n` objects from `src` to `dst`, which may overlap. */
 template <class T>
@@ -76,7 +97,13 @@ constexpr void move_items(T* dst, const T* src, std::size_t n) noexcept
         bool backward = false;
         for (std::size_t k = 1; k < n && !backward; ++k)
         {
+#ifdef __clang__
+            // Clang refuses to compare with the address of a string literal;
+            // what it cannot compare does not overlap
+            backward = __builtin_constant_p(src + k == dst) && src + k == dst;
+#else
             backward = src + k == dst;
+#endif
         }
         if (backward)
         {
@@ -173,7 +200,7 @@ class inplace_string
      */
     template <std::size_t M>
     // NOLINTNEXTLINE(misc-explicit-constructor,cppcoreguidelines-explicit-constructor)
-    consteval inplace_string(const char (&literal)[M]) noexcept
+    NANOPB_MCPP_CONSTEVAL inplace_string(const char (&literal)[M]) noexcept
     {
         static_assert(M >= 1 && M - 1 <= N,
                       "nanopb::inplace_string: string literal over the bound");
@@ -405,6 +432,17 @@ class inplace_string
     {
         return a.view() == b;
     }
+    /** \brief Compare the characters with a string literal. */
+    template <std::size_t M>
+    friend constexpr bool operator==(const inplace_string& a, const char (&literal)[M]) noexcept
+    {
+        return a.view() == std::string_view(literal);
+    }
+    /** \brief Compare the characters of two strings. */
+    friend constexpr bool operator==(const inplace_string& a, const inplace_string& b) noexcept
+    {
+        return a.view() == b.view();
+    }
     /** \brief Compare the characters of two strings of any bound. */
     template <std::size_t M>
     friend constexpr bool operator==(const inplace_string& a, const inplace_string<M>& b) noexcept
@@ -467,7 +505,7 @@ class inplace_vector
      *  More than `N` items fail the constant evaluation.
      */
     // NOLINTNEXTLINE(misc-explicit-constructor,cppcoreguidelines-explicit-constructor)
-    consteval inplace_vector(std::initializer_list<T> init) noexcept
+    NANOPB_MCPP_CONSTEVAL inplace_vector(std::initializer_list<T> init) noexcept
     {
         if (init.size() > N)
         {
@@ -825,7 +863,7 @@ class optional
     template <std::size_t M>
         requires std::is_constructible_v<T, const char (&)[M]>
     // NOLINTNEXTLINE(misc-explicit-constructor,cppcoreguidelines-explicit-constructor)
-    consteval optional(const char (&literal)[M]) noexcept
+    NANOPB_MCPP_CONSTEVAL optional(const char (&literal)[M]) noexcept
         : has_(true), value_(literal)
     {}
 

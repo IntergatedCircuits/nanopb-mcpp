@@ -60,7 +60,10 @@ function(npbm_fuzz name header type)
   )
   add_custom_target(${name}_seeds ALL DEPENDS "${seeds}/vector")
   # a short run as a test; libFuzzer writes new inputs to the first directory
-  add_test(NAME fuzz.${name} COMMAND ${name} -runs=2000 -max_len=4096 "${corpus}" "${seeds}")
+  add_test(
+    NAME fuzz.${name}
+    COMMAND ${name} -runs=2000 -max_len=4096 "${corpus}" "${seeds}"
+  )
 endfunction()
 
 npbm_fuzz(fuzz_scalars fx/scalars/v1/scalars.pb.hpp ::fx::scalars::v1::Holder)

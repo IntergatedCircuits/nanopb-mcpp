@@ -48,15 +48,25 @@ if(NANOPB_MCPP_NANOPB_DIR)
 else()
   set(import "from nanopb.generator import nanopb_generator as g")
 endif()
-file(
-  CONFIGURE
-  OUTPUT "${plugin}"
-  CONTENT "#!/bin/sh\nexec '${NANOPB_MCPP_PYTHON}' -c \"${import}; g.main_plugin()\"\n"
-)
-file(
-  CHMOD "${plugin}"
-  PERMISSIONS OWNER_READ OWNER_WRITE OWNER_EXECUTE GROUP_READ WORLD_READ
-)
+if(CMAKE_HOST_WIN32)
+  string(APPEND plugin ".bat")
+  file(
+    CONFIGURE
+    OUTPUT "${plugin}"
+    CONTENT "@echo off\n\"${NANOPB_MCPP_PYTHON}\" -c \"${import}; g.main_plugin()\" %*\n"
+    NEWLINE_STYLE CRLF
+  )
+else()
+  file(
+    CONFIGURE
+    OUTPUT "${plugin}"
+    CONTENT "#!/bin/sh\nexec '${NANOPB_MCPP_PYTHON}' -c \"${import}; g.main_plugin()\"\n"
+  )
+  file(
+    CHMOD "${plugin}"
+    PERMISSIONS OWNER_READ OWNER_WRITE OWNER_EXECUTE GROUP_READ WORLD_READ
+  )
+endif()
 set(c_sources "")
 foreach(f IN LISTS files)
   string(REGEX REPLACE "\\.proto$" ".pb.c" s "${f}")

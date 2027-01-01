@@ -105,6 +105,7 @@ constexpr nanopb::inplace_map<nanopb::inplace_string<3>, std::int32_t, 3> kMap =
 static_assert(kMap.size() == 2 && *kMap.find("b") == 2 && kMap.find("c") == nullptr);
 constexpr nanopb::optional<nanopb::inplace_string<3>> kLabel = "abc";
 static_assert(kLabel.has_value() && *kLabel == "abc"sv);
+static_assert(*kLabel == "abc" && "abc" == *kLabel && *kLabel != "abd" && *kLabel == *kLabel);
 
 // Every type works in constant expressions.
 static_assert(
@@ -218,7 +219,8 @@ suite<"inplace_string"> strings = []
         S s = "abc";
         expect(s.try_resize(5, '.') && s == "abc.."sv) << "grows with a character";
         expect(!s.try_resize(6) && s == "abc.."sv) << "growing needs a character other than NUL";
-        expect(!s.try_resize(8, '.') && s.size() == 5_u) << "over the bound";
+        expect(!s.try_resize(8, '.'));
+        expect(s.size() == 5_u) << "over the bound";
         expect(s.try_resize(2) && s == "ab"sv) << "shrinks";
         expect(s.try_resize(2) && s == "ab"sv) << "same size";
         expect(s.try_resize(0) && s.empty());
@@ -279,7 +281,8 @@ suite<"inplace_bytes"> bytes = []
         expect(npbm::equal(b, std::span<const std::uint8_t>(want)));
         expect(!b.try_resize(5));
         expect(b.size() == 4_u);
-        expect(b.try_resize(1) && b.size() == 1_u);
+        expect(b.try_resize(1));
+        expect(b.size() == 1_u);
     };
     "views and comparisons"_test = [&]
     {
@@ -355,22 +358,27 @@ suite<"inplace_vector"> vectors = []
         using U = nanopb::inplace_vector<std::uint32_t, 3>;
         U v = {9};
         const std::array<std::uint32_t, 3> fits{1, 2, 3};
-        expect(v.try_assign_range(fits) && v.size() == 3_u && v[2] == 3_u) << "fits";
+        expect(v.try_assign_range(fits));
+        expect(v.size() == 3_u && v[2] == 3_u) << "fits";
         const std::array<std::uint32_t, 4> four{4, 5, 6, 7};
         expect(!v.try_assign_range(four)) << "does not fit";
         expect(npbm::equal(v, std::span<const std::uint32_t>(fits))) << "unchanged after a failure";
         expect(v.try_assign_range(std::span<const std::uint32_t>()) && v.empty()) << "empty range";
         const std::forward_list<std::uint32_t> forward{5, 6};
-        expect(v.try_assign_range(forward) && v.size() == 2_u && v[1] == 6_u) << "forward only";
+        expect(v.try_assign_range(forward));
+        expect(v.size() == 2_u && v[1] == 6_u) << "forward only";
         const std::forward_list<std::uint32_t> long_forward{1, 2, 3, 4};
-        expect(!v.try_assign_range(long_forward) && v.size() == 2_u && v[0] == 5_u);
+        expect(!v.try_assign_range(long_forward));
+        expect(v.size() == 2_u && v[0] == 5_u);
         const std::list<int> converts{-1, 8};
-        expect(v.try_assign_range(converts) && v[1] == 8_u) << "elements that convert";
-        expect(v.try_assign_range(four | std::views::take(3)) && v[0] == 4_u) << "a view";
+        expect(v.try_assign_range(converts));
+        expect(v[1] == 8_u) << "elements that convert";
+        expect(v.try_assign_range(four | std::views::take(3)));
+        expect(v[0] == 4_u) << "a view";
         std::istringstream in("1 2");
         auto counted = std::views::counted(std::istream_iterator<std::uint32_t>(in), 2);
-        expect(v.try_assign_range(counted) && v.size() == 2_u && v[1] == 2_u)
-            << "sized, input only";
+        expect(v.try_assign_range(counted));
+        expect(v.size() == 2_u && v[1] == 2_u) << "sized, input only";
         V items;
         const std::array<Item, 2> two{Item{.id = 1, .tag = "a"}, Item{.id = 2}};
         expect(items.try_assign_range(two) && items[0].tag == "a"sv) << "structs";
@@ -380,29 +388,40 @@ suite<"inplace_vector"> vectors = []
         using U = nanopb::inplace_vector<std::uint32_t, 3>;
         U v = {1};
         const std::forward_list<std::uint32_t> forward{7, 8, 9};
-        expect(v.try_assign(forward.begin(), forward.end()) && v.size() == 3_u && v[2] == 9_u);
+        expect(v.try_assign(forward.begin(), forward.end()));
+        expect(v.size() == 3_u && v[2] == 9_u);
         const std::array<std::uint32_t, 4> four{1, 2, 3, 4};
-        expect(!v.try_assign(four.begin(), four.end()) && v[0] == 7_u) << "iterators, too many";
+        expect(!v.try_assign(four.begin(), four.end()));
+        expect(v[0] == 7_u) << "iterators, too many";
         expect(v.try_assign(four.begin(), four.begin()) && v.empty()) << "empty";
-        expect(v.try_assign(2, 5U) && v.size() == 2_u && v[0] == 5_u && v[1] == 5_u) << "n copies";
-        expect(!v.try_assign(4, 6U) && v.size() == 2_u && v[0] == 5_u) << "n copies, too many";
+        expect(v.try_assign(2, 5U));
+        expect(v.size() == 2_u && v[0] == 5_u && v[1] == 5_u) << "n copies";
+        expect(!v.try_assign(4, 6U));
+        expect(v.size() == 2_u && v[0] == 5_u) << "n copies, too many";
         expect(v.try_assign(0, 6U) && v.empty());
         std::uint32_t a = 1;
         std::uint32_t b = 2;
-        expect(v.try_assign({a, b}) && v.size() == 2_u && v[1] == 2_u) << "list of variables";
-        expect(!v.try_assign({a, b, a, b}) && v.size() == 2_u) << "list, too long";
+        expect(v.try_assign({a, b}));
+        expect(v.size() == 2_u && v[1] == 2_u) << "list of variables";
+        expect(!v.try_assign({a, b, a, b}));
+        expect(v.size() == 2_u) << "list, too long";
         expect(v.try_assign({}) && v.empty()) << "empty list";
     };
     "try_resize"_test = []
     {
         V v = {{.id = 1}};
         v.data()[1] = Item{.id = 9, .tag = "x"}; // stale item beyond the size
-        expect(v.try_resize(3) && v.size() == 3_u);
+        expect(v.try_resize(3));
+        expect(v.size() == 3_u);
         expect(npbm::equal(v[1], Item{}) && npbm::equal(v[2], Item{})) << "value-initialized";
-        expect(!v.try_resize(4) && v.size() == 3_u) << "over the bound";
-        expect(v.try_resize(1) && v.size() == 1_u && v[0].id == 1_i) << "shrinks";
-        expect(v.try_resize(2, Item{.id = 5}) && v[1].id == 5_i) << "copies of a value";
-        expect(!v.try_resize(4, Item{.id = 6}) && v.size() == 2_u);
+        expect(!v.try_resize(4));
+        expect(v.size() == 3_u) << "over the bound";
+        expect(v.try_resize(1));
+        expect(v.size() == 1_u && v[0].id == 1_i) << "shrinks";
+        expect(v.try_resize(2, Item{.id = 5}));
+        expect(v[1].id == 5_i) << "copies of a value";
+        expect(!v.try_resize(4, Item{.id = 6}));
+        expect(v.size() == 2_u);
         expect(v.try_resize(0) && v.empty());
     };
     "comparison"_test = []
@@ -469,12 +488,14 @@ suite<"inplace_map"> maps = []
         std::int32_t* a = m.try_emplace("a");
         expect(a != nullptr && *a == 0_i);
         *a = 5;
-        expect(m.try_emplace("a") == a && *a == 5_i) << "a present value is kept";
+        expect(m.try_emplace("a") == a);
+        expect(*a == 5_i) << "a present value is kept";
         expect(m.try_insert_or_assign("b", 6));
         expect(m.try_emplace("c") == nullptr) << "full";
         expect(!m.try_insert_or_assign("c", 1));
         expect(m.size() == 2_u && *m.find("b") == 6_i) << "unchanged after a failure";
-        expect(m.try_insert_or_assign("b", 7) && *m.find("b") == 7_i) << "assign to a present key";
+        expect(m.try_insert_or_assign("b", 7));
+        expect(*m.find("b") == 7_i) << "assign to a present key";
     };
     "keys over the bound or with NUL"_test = []
     {
@@ -496,7 +517,8 @@ suite<"inplace_map"> maps = []
     "erase keeps the order"_test = []
     {
         nanopb::inplace_map<std::int32_t, std::int32_t, 3> m = {{1, 10}, {2, 20}, {3, 30}};
-        expect(m.erase(2) == 1_u && m.erase(2) == 0_u);
+        expect(m.erase(2) == 1_u);
+        expect(m.erase(2) == 0_u);
         expect(m.begin()->key() == 1_i && (m.begin() + 1)->key() == 3_i);
         auto it = m.erase(m.begin());
         expect(it->key() == 3_i && m.size() == 1_u);

@@ -26,7 +26,8 @@ Supported environment
        ``grpcio-tools``.
    * - Host compilers
      - GCC 12 or newer, Clang 16 or newer, Apple Clang of the current Xcode,
-       MSVC 2022.
+       MSVC 2022, which checks some initializers at run time
+       (:doc:`/reference/generated-api`).
    * - Cross compilers
      - Zephyr SDK GCC, Arm GNU Toolchain. IAR and Arm Compiler 6 where
        licences allow building in CI.

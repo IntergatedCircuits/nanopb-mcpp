@@ -149,7 +149,8 @@ suite<"bytes"> bytes = []
         r.blob.data()[1] = 0xEE;
         expect(r.blob.try_resize(3));
         expect(r.blob[1] == 0_u && r.blob[2] == 0_u);
-        expect(!r.blob.try_resize(5) && r.blob.size() == 3_u);
+        expect(!r.blob.try_resize(5));
+        expect(r.blob.size() == 3_u);
     };
     "fixed_length bytes are always encoded (nanopb)"_test = []
     {

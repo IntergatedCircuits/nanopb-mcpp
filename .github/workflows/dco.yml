@@ -31,6 +31,10 @@ jobs:
           for commit in $(git rev-list --no-merges "$BASE..$HEAD"); do
             author="$(git log -1 --format='%an <%ae>' "$commit")"
             signoffs="$(git log -1 --format='%(trailers:key=Signed-off-by,valueonly)' "$commit")"
+            # Dependabot signs off with another address than it commits with
+            if [ "$author" = "dependabot[bot] <49699333+dependabot[bot]@users.noreply.github.com>" ]; then
+              author="dependabot[bot] <support@github.com>"
+            fi
             if grep -Fxq "$author" <<< "$signoffs"; then
               echo "ok      $(git log -1 --format='%h %s' "$commit")"
             else

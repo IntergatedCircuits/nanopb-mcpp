@@ -41,6 +41,7 @@ The maximum encoded size of a message is combined from the field sizes in
 
 from __future__ import annotations
 
+import contextlib
 import os
 import re
 import sys
@@ -84,7 +85,27 @@ def version_supported(version: tuple[int, ...]) -> bool:
     return low <= version < high
 
 
+@contextlib.contextmanager
+def _stdout_to_stderr() -> Iterator[None]:
+    """Send what Python and C++ code write to stdout to stderr instead."""
+    saved = os.dup(1)
+    try:
+        os.dup2(2, 1)
+        with contextlib.redirect_stdout(sys.stderr):
+            yield
+    finally:
+        os.dup2(saved, 1)
+        os.close(saved)
+
+
 def _import_nanopb(nanopb_dir: str | None) -> Any:
+    # nanopb runs `protoc --version` when it has to build nanopb_pb2.py, and
+    # stdout carries the response to protoc or the checker's report.
+    with _stdout_to_stderr():
+        return _import_nanopb_module(nanopb_dir)
+
+
+def _import_nanopb_module(nanopb_dir: str | None) -> Any:
     # nanopb builds nanopb_pb2.py from nanopb.proto when the copy next to
     # it is missing or out of date, and would store it in its own
     # installation. NANOPB_PB2_TEMP_DIR makes it use a temporary directory.

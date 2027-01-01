@@ -11,6 +11,12 @@
 #include <pb_decode.h>
 #include <pb_encode.h>
 
+#ifdef __GNUC__
+#define NANOPB_MCPP_ALWAYS_INLINE [[gnu::always_inline]] inline
+#else
+#define NANOPB_MCPP_ALWAYS_INLINE inline
+#endif
+
 // The functions depend on the nanopb configuration: see NANOPB_MCPP_ABI.
 namespace nanopb::inline mcpp_v1::mcpp_detail::inline NANOPB_MCPP_ABI
 {
@@ -80,22 +86,23 @@ const char* encoded_size(const pb_msgdesc_t* fields, const void* msg, std::size_
     return nullptr;
 }
 
-const char* decode_buffer(const pb_msgdesc_t* fields, void* msg, std::size_t msg_size,
-                          const std::uint8_t* data, std::size_t size) noexcept
+namespace
 {
-    pb_istream_t stream = pb_istream_from_buffer(data, size);
-    return decode_stream(fields, msg, msg_size, &stream);
-}
 
-const char* decode_stream(const pb_msgdesc_t* fields, void* msg, std::size_t msg_size,
-                          pb_istream_t* stream) noexcept
+/** \brief Decode for `decode_buffer()` and `decode_stream()`, without the cost of a call. */
+NANOPB_MCPP_ALWAYS_INLINE const char* decode_into(const pb_msgdesc_t* fields, void* msg,
+                                                  std::size_t msg_size,
+                                                  pb_istream_t* stream) noexcept
 {
     // Every member type is empty when all its octets are zero, and proto3
     // fields have no other default. nanopb's own initialization skips the
     // elements of a fixed_count array (it only clears the count of a
     // repeated field), so zero the whole message instead, nested ones
     // included, and tell nanopb not to initialize it again.
-    std::memset(msg, 0, msg_size);
+    if (msg_size != 0)
+    {
+        std::memset(msg, 0, msg_size);
+    }
     if (!pb_decode_ex(stream, fields, msg, PB_DECODE_NOINIT))
     {
         // nanopb leaves a partly decoded message, possibly with a count one
@@ -104,6 +111,21 @@ const char* decode_stream(const pb_msgdesc_t* fields, void* msg, std::size_t msg
         return PB_GET_ERROR(stream);
     }
     return nullptr;
+}
+
+} // namespace
+
+const char* decode_buffer(const pb_msgdesc_t* fields, void* msg, std::size_t msg_size,
+                          const std::uint8_t* data, std::size_t size) noexcept
+{
+    pb_istream_t stream = pb_istream_from_buffer(data, size);
+    return decode_into(fields, msg, msg_size, &stream);
+}
+
+const char* decode_stream(const pb_msgdesc_t* fields, void* msg, std::size_t msg_size,
+                          pb_istream_t* stream) noexcept
+{
+    return decode_into(fields, msg, msg_size, stream);
 }
 
 void set_stream_error(pb_istream_t* stream, const char* message) noexcept

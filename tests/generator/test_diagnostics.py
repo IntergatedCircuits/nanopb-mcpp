@@ -146,7 +146,7 @@ def test_unmatched_options(capfd: pytest.CaptureFixture[str]) -> None:
         "unmatched.options:3: warning: pattern 'diag.Fine.nmae' does not match any element" in err
     )
     assert errors("unmatched.proto", "--error-on-unmatched") == [
-        f"{DIAG}/unmatched.options:3: pattern 'diag.Fine.nmae' does not match any element"
+        f"{DIAG / 'unmatched.options'}:3: pattern 'diag.Fine.nmae' does not match any element"
     ]
 
 

@@ -1,5 +1,17 @@
 # nanopb-mcpp
 
+[![runtime][runtime-badge]][runtime-runs]
+[![generator][generator-badge]][generator-runs]
+[![checker][checker-badge]][checker-runs]
+[![zephyr][zephyr-badge]][zephyr-runs]
+[![cross][cross-badge]][cross-runs]
+[![fuzz][fuzz-badge]][fuzz-runs]
+[![lint][lint-badge]][lint-runs]
+[![docs][docs-badge]][docs-runs]
+[![codeql][codeql-badge]][codeql-runs]
+[![OpenSSF Scorecard][scorecard-badge]][scorecard]
+[![License: Zlib][license-badge]](LICENSE)
+
 C++20 messages over the static storage of
 [nanopb](https://github.com/nanopb/nanopb).
 
@@ -196,3 +208,25 @@ results.
 
 zlib, as nanopb; see [LICENSE](LICENSE). The licence does not extend to the
 code nanopb-mcpp generates from your `.proto` files.
+
+[runtime-badge]: https://github.com/IntergatedCircuits/nanopb-mcpp/actions/workflows/runtime.yml/badge.svg?branch=main
+[runtime-runs]: https://github.com/IntergatedCircuits/nanopb-mcpp/actions/workflows/runtime.yml?query=branch%3Amain
+[generator-badge]: https://github.com/IntergatedCircuits/nanopb-mcpp/actions/workflows/generator.yml/badge.svg?branch=main
+[generator-runs]: https://github.com/IntergatedCircuits/nanopb-mcpp/actions/workflows/generator.yml?query=branch%3Amain
+[checker-badge]: https://github.com/IntergatedCircuits/nanopb-mcpp/actions/workflows/checker.yml/badge.svg?branch=main
+[checker-runs]: https://github.com/IntergatedCircuits/nanopb-mcpp/actions/workflows/checker.yml?query=branch%3Amain
+[zephyr-badge]: https://github.com/IntergatedCircuits/nanopb-mcpp/actions/workflows/zephyr.yml/badge.svg?branch=main
+[zephyr-runs]: https://github.com/IntergatedCircuits/nanopb-mcpp/actions/workflows/zephyr.yml?query=branch%3Amain
+[cross-badge]: https://github.com/IntergatedCircuits/nanopb-mcpp/actions/workflows/cross.yml/badge.svg?branch=main
+[cross-runs]: https://github.com/IntergatedCircuits/nanopb-mcpp/actions/workflows/cross.yml?query=branch%3Amain
+[fuzz-badge]: https://github.com/IntergatedCircuits/nanopb-mcpp/actions/workflows/fuzz.yml/badge.svg?branch=main
+[fuzz-runs]: https://github.com/IntergatedCircuits/nanopb-mcpp/actions/workflows/fuzz.yml?query=branch%3Amain
+[lint-badge]: https://github.com/IntergatedCircuits/nanopb-mcpp/actions/workflows/lint.yml/badge.svg?branch=main
+[lint-runs]: https://github.com/IntergatedCircuits/nanopb-mcpp/actions/workflows/lint.yml?query=branch%3Amain
+[docs-badge]: https://github.com/IntergatedCircuits/nanopb-mcpp/actions/workflows/docs.yml/badge.svg?branch=main
+[docs-runs]: https://github.com/IntergatedCircuits/nanopb-mcpp/actions/workflows/docs.yml?query=branch%3Amain
+[codeql-badge]: https://github.com/IntergatedCircuits/nanopb-mcpp/actions/workflows/codeql.yml/badge.svg?branch=main
+[codeql-runs]: https://github.com/IntergatedCircuits/nanopb-mcpp/actions/workflows/codeql.yml?query=branch%3Amain
+[scorecard-badge]: https://api.scorecard.dev/projects/github.com/IntergatedCircuits/nanopb-mcpp/badge
+[scorecard]: https://scorecard.dev/viewer/?uri=github.com/IntergatedCircuits/nanopb-mcpp
+[license-badge]: https://img.shields.io/badge/license-Zlib-blue.svg

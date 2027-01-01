@@ -136,8 +136,7 @@ int round_trip(const char* name, const pb_msgdesc_t* cdesc, const std::uint8_t* 
     // C -> C++
     if (auto st = nanopb::decode(std::span<const std::uint8_t>(c1, n_c1), cpp); !st)
     {
-        std::printf("%s: nanopb-mcpp cannot decode C's encoding: %s\n", name,
-                    st.error().c_str());
+        std::printf("%s: nanopb-mcpp cannot decode C's encoding: %s\n", name, st.error().c_str());
         return 1;
     }
     auto encoded = nanopb::encode(cpp, m1);
@@ -180,8 +179,7 @@ int round_trip(const char* name, const pb_msgdesc_t* cdesc, const std::uint8_t* 
     static Cpp direct;
     if (auto st = nanopb::decode(std::span<const std::uint8_t>(vec, size), direct); !st)
     {
-        std::printf("%s: nanopb-mcpp cannot decode the vector: %s\n", name,
-                    st.error().c_str());
+        std::printf("%s: nanopb-mcpp cannot decode the vector: %s\n", name, st.error().c_str());
         return 1;
     }
     auto out = nanopb::encode(direct, m1);

@@ -392,7 +392,8 @@ suite<"maps"> maps = []
         expect(m.counters.size() == 2_u) << "one entry per key";
         expect(*m.counters.find("a") == 3_i) << "the last value from the wire";
         expect(*m.counters.find("b") == 2_i);
-        expect(m.counters.try_insert_or_assign("c", 4) && m.counters.size() == 3_u);
+        expect(m.counters.try_insert_or_assign("c", 4));
+        expect(m.counters.size() == 3_u);
     };
     "duplicates count against the bound on the wire"_test = []
     {
@@ -758,7 +759,8 @@ suite<"nesting"> nesting = []
         n::Sibling s;
         s.middle.emplace().inner.emplace();
         n::Sibling t;
-        expect(round_trip(s, t) > 0_u && t.middle->inner.has_value());
+        expect(round_trip(s, t) > 0_u);
+        expect(t.middle->inner.has_value());
     };
     "definition order"_test = []
     {
@@ -766,14 +768,16 @@ suite<"nesting"> nesting = []
         o::User u{.kind = o::Provider::Part::Kind::ONE};
         u.part.emplace().value = 7;
         o::User v;
-        expect(round_trip(u, v) > 0_u && npbm::equal(u, v));
+        expect(round_trip(u, v) > 0_u);
+        expect(npbm::equal(u, v));
         // a cycle between files' nested types: flat structs, named by aliases
         o::Right r;
         r.own.emplace().value = -2;
         r.left.emplace().inner.emplace().value = 3;
         r.left->mode = o::Right::Mode::FAST;
         o::Right s;
-        expect(round_trip(r, s) > 0_u && npbm::equal(r, s));
+        expect(round_trip(r, s) > 0_u);
+        expect(npbm::equal(r, s));
         expect(nanopb::enum_name(s.left->mode) == "MODE_FAST"sv);
     };
 };
@@ -798,7 +802,8 @@ suite<"files"> files = []
     {
         GlobalMessage g{.kind = GlobalKind::A, .value = -1};
         GlobalMessage h;
-        expect(round_trip(g, h) > 0_u && npbm::equal(g, h));
+        expect(round_trip(g, h) > 0_u);
+        expect(npbm::equal(g, h));
     };
     "keywords and macros"_test = []
     {
@@ -834,7 +839,8 @@ suite<"files"> files = []
         fx::deprecated::v1::User u{.old_field = 1, .partly = fx::deprecated::v1::Partly::OLD};
         u.old_message.emplace().value = 2;
         fx::deprecated::v1::User v;
-        expect(round_trip(u, v) > 0_u && v.old_field == 1_u && v.old_message->value == 2_u);
+        expect(round_trip(u, v) > 0_u);
+        expect(v.old_field == 1_u && v.old_message->value == 2_u);
         NANOPB_MCPP_SUPPRESS_DEPRECATED_END
     };
 };
@@ -878,7 +884,8 @@ suite<"enum_intsize"> intsize = []
 #endif
         i::Holder h{.tiny = i::Tiny::MINUS, .growing = {i::Growing::ONE}};
         i::Holder g;
-        expect(round_trip(h, g) > 0_u && npbm::equal(h, g));
+        expect(round_trip(h, g) > 0_u);
+        expect(npbm::equal(h, g));
     };
 };
 #endif
@@ -905,7 +912,8 @@ suite<"descriptor_32bit"> descriptor_32bit = []
                                               .largest_tag = 1};
         std::uint32_t storage[2]{};
         pb_field_iter_t iter{};
-        expect(pb_field_iter_begin(&iter, &desc, storage) && iter.tag == 1_u);
+        expect(pb_field_iter_begin(&iter, &desc, storage));
+        expect(iter.tag == 1_u);
         expect(iter.data_size == 70000_u && iter.array_size == 70001_u);
     };
 };

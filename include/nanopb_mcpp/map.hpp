@@ -132,7 +132,7 @@ class inplace_map
      *  evaluation.
      */
     // NOLINTNEXTLINE(misc-explicit-constructor,cppcoreguidelines-explicit-constructor)
-    consteval inplace_map(std::initializer_list<init_entry> init) noexcept
+    NANOPB_MCPP_CONSTEVAL inplace_map(std::initializer_list<init_entry> init) noexcept
     {
         if (init.size() > N)
         {
@@ -318,8 +318,8 @@ class inplace_map
         }
         for (const value_type& item : a.entries_)
         {
-            const V* other = b.find(lookup(item.key_));
-            if (other == nullptr || !(*other == item.value_))
+            const V* other = b.find(lookup(item.key()));
+            if (other == nullptr || !(*other == item.value()))
             {
                 return false;
             }
@@ -373,12 +373,12 @@ class inplace_map
         size_type out = 0;
         for (size_type i = 0; i < count; ++i)
         {
-            bool repeated = false;
-            for (size_type j = i + 1; j < count && !repeated; ++j)
+            bool is_repeated = false;
+            for (size_type j = i + 1; j < count && !is_repeated; ++j)
             {
-                repeated = lookup(items[j].key_) == lookup(items[i].key_);
+                is_repeated = lookup(items[j].key_) == lookup(items[i].key_);
             }
-            if (!repeated)
+            if (!is_repeated)
             {
                 if (out != i)
                 {

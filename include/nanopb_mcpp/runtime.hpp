@@ -326,6 +326,10 @@ template <message M>
 namespace mcpp_detail
 {
 
+/** \brief The octets of `M` to clear before decoding: none for a message without fields. */
+template <class M>
+inline constexpr std::size_t stored_size = std::is_empty_v<M> ? 0 : sizeof(M);
+
 /** \brief Finish the decoding of `out` that nanopb has done.
  *
  *  \return `nullptr` on success, else the error; `out` is then all zero.
@@ -353,8 +357,8 @@ template <message M>
 template <message M>
 [[nodiscard]] status decode(std::span<const std::uint8_t> in, M& out) noexcept
 {
-    const char* reason = mcpp_detail::decode_buffer(MessageDescriptor<M>::fields(), &out, sizeof(M),
-                                                    in.data(), in.size());
+    const char* reason = mcpp_detail::decode_buffer(
+        MessageDescriptor<M>::fields(), &out, mcpp_detail::stored_size<M>, in.data(), in.size());
     if (reason == nullptr)
     {
         reason = mcpp_detail::finish_decode(out);
@@ -370,8 +374,8 @@ template <message M>
 template <message M>
 [[nodiscard]] status decode(pb_istream_t& stream, M& out) noexcept
 {
-    const char* reason =
-        mcpp_detail::decode_stream(MessageDescriptor<M>::fields(), &out, sizeof(M), &stream);
+    const char* reason = mcpp_detail::decode_stream(MessageDescriptor<M>::fields(), &out,
+                                                    mcpp_detail::stored_size<M>, &stream);
     if (reason == nullptr)
     {
         reason = mcpp_detail::finish_decode(out);

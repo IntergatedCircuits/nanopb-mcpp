@@ -3,6 +3,8 @@
 PROJECT_NAME           = nanopb-mcpp
 INPUT                  = ../include/nanopb_mcpp
 FILE_PATTERNS          = *.hpp
+# Doxygen 1.9.8 reads "namespace a::inline b" as a namespace b outside of a.
+INPUT_FILTER           = "sed 's/nanopb::inline /nanopb::/'"
 RECURSIVE              = NO
 EXCLUDE_SYMBOLS        = NANOPB_MCPP_CFG_* NANOPB_MCPP_CAT* NANOPB_MCPP_ABI_*
 GENERATE_XML           = YES
@@ -17,7 +19,7 @@ MARKDOWN_SUPPORT       = YES
 ENABLE_PREPROCESSING   = YES
 MACRO_EXPANSION        = YES
 EXPAND_ONLY_PREDEF     = YES
-PREDEFINED             = "NANOPB_MCPP_ABI=cfg" "__cplusplus=202002L"
+PREDEFINED             = "NANOPB_MCPP_ABI=cfg" "NANOPB_MCPP_LIFETIMEBOUND=" "__cplusplus=202002L"
 WARN_IF_UNDOCUMENTED   = NO
 QUIET                  = YES
 OUTPUT_DIRECTORY       = ../build/docs/doxygen

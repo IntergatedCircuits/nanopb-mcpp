@@ -150,6 +150,11 @@ Constants are checked at compile time
    take constants only: run-time values go through ``try_assign()``,
    ``try_assign_range()``, ``try_push_back()`` and ``try_emplace()``.
 
+   MSVC does not accept ``consteval`` constructors in the initializer of a
+   local message, so they are ``constexpr`` there. A string literal over the
+   bound still does not compile; the other checks fail the build for a
+   ``constexpr`` or ``constinit`` object and call ``std::abort()`` otherwise.
+
 Unchecked access is asserted
    ``operator[]``, ``front()`` and ``back()`` of an ``inplace_vector``,
    ``pop_back()`` on an empty one, ``erase()`` with an iterator outside the
