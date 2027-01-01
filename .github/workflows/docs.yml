@@ -26,6 +26,8 @@ concurrency:
 
 jobs:
   build:
+    # the branches filter of workflow_run also matches the main of a fork
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.event != 'pull_request'
     runs-on: ubuntu-24.04
     permissions:
       contents: read
@@ -34,7 +36,6 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
       - uses: ./.github/actions/setup-python-env
         with:
           extras: docs
