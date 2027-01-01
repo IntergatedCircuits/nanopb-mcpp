@@ -20,6 +20,7 @@ from nanopb_mcpp.checker import config as configmod
 from nanopb_mcpp.checker import output, suppress
 from nanopb_mcpp.checker.findings import Category, Severity
 from nanopb_mcpp.checker.rules import Rule, all_rules
+from nanopb_mcpp.checker.snapshot import proto_name
 
 from .conftest import FIXTURES, REPO, chdir, run
 
@@ -150,6 +151,16 @@ def test_breaking_against_git_reference_with_absolute_paths(workdir: Path) -> No
     )
     assert rc == 1
     assert out.startswith("FIELD_NUMBER_KEPT: a.proto:2:")
+
+
+@pytest.mark.skipif(sys.platform == "win32", reason="creating links needs privileges")
+def test_proto_path_through_a_symbolic_link(workdir: Path) -> None:
+    """A proto path that is a link holds the files of its target, as below macOS's /var."""
+    (workdir / "real").mkdir()
+    (workdir / "link").symlink_to("real")
+    file = workdir / "real" / "a.proto"
+    assert proto_name(str(file), [str(workdir / "link")]) == "a.proto"
+    assert proto_name(str(workdir / "link" / "a.proto"), [str(workdir / "real")]) == "a.proto"
 
 
 def test_breaking_against_directory_with_absolute_paths(workdir: Path) -> None:

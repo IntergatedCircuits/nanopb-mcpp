@@ -238,7 +238,8 @@ jobs:
           cmake --install build/lib --prefix "$PWD/build/prefix"
           # relocatable: move the prefix before using it
           mv build/prefix build/moved-prefix
-          cmake -S examples/cmake -B build/ex-installed -G Ninja \
+          # MSVC links only objects of the same build type
+          cmake -S examples/cmake -B build/ex-installed -G Ninja -DCMAKE_BUILD_TYPE=Release \
               -DCMAKE_PREFIX_PATH="$PWD/build/moved-prefix" -DNANOPB_MCPP_PYTHON="$py"
           cmake --build build/ex-installed
           build/ex-installed/sensor_example

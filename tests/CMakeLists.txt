@@ -43,6 +43,8 @@ function(npbm_strict target)
         -Wpedantic
         -Wshadow
         -Wconversion
+        # on by default in Clang, but not in Apple's
+        $<$<COMPILE_LANG_AND_ID:CXX,Clang,AppleClang>:-Wreorder-init-list>
         $<$<BOOL:${NANOPB_MCPP_WERROR}>:-Werror>
     )
   endif()

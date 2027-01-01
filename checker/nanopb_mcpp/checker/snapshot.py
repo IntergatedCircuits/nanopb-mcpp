@@ -107,10 +107,14 @@ def _compile(
 def proto_name(path: str, proto_paths: list[str]) -> str:
     """Return the name protoc gives `path`: relative to the first proto path holding it."""
     full = os.path.abspath(path)
+    # The working directory has its symbolic links resolved, a proto path may
+    # not; the file itself keeps its name when it is a link.
+    real = os.path.join(os.path.realpath(os.path.dirname(full)), os.path.basename(full))
     for p in proto_paths:
-        rel = os.path.relpath(full, os.path.abspath(p))
-        if not rel.startswith(".."):
-            return rel.replace(os.sep, "/")
+        for file, directory in ((full, os.path.abspath(p)), (real, os.path.realpath(p))):
+            rel = os.path.relpath(file, directory)
+            if not rel.startswith(".."):
+                return rel.replace(os.sep, "/")
     raise InputError(f"{path} is not inside any proto path ({', '.join(proto_paths)}); add -I")
 
 
