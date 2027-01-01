@@ -1,0 +1,4 @@
+# Tools that build the released package, with its build backend.
+build
+hatchling>=1.24
+twine
